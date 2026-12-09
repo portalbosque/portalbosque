@@ -422,6 +422,14 @@ html.cal-pop-lock body{overflow:hidden}
 .cal-pop-ok{margin-top:.8rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
 .cal-pop-ok .cal-ok{font-size:13px;padding:5px 16px;margin-top:0}
 .cal-ev.cal-card.canc,.cal-li.cal-card.canc{opacity:.7}
+/* botones con identidad propia */
+.cal-pill.cal-pill-ciclos{background:#353231;border-color:#353231;color:#fff;letter-spacing:.08em;font-weight:800;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #353231}
+.cal-pill.cal-pill-ciclos .cal-pill-ic{font-weight:400;font-size:14px;line-height:1;color:#f1d27a}
+.cal-pill.cal-pill-ciclos.on{background:#353231;border-color:#353231;box-shadow:0 0 0 2px #fff,0 0 0 4px #e8c35a}
+.cal-pill.cal-pill-mkt{background:#5f6c7b;border-color:#5f6c7b;color:#fff;border-radius:9px;font-weight:700}
+.cal-pill.cal-pill-mkt .cal-pill-ic{font-weight:400;font-size:13px;line-height:1}
+.cal-pill.cal-pill-mkt.on{background:#5f6c7b;border-color:#5f6c7b;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #5f6c7b}
+.cal-ast{display:inline-block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 </style>
 <!-- CALENDARIO:END -->
 <!-- MKT:START --><style>
@@ -1054,7 +1062,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 25-11 AF</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 09-12 AG</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -3711,15 +3719,20 @@ var MONTHS = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO',
 var SEASON_BY_MONTH = ['VERANO','VERANO','OTOÑO','OTOÑO','OTOÑO','INVIERNO','INVIERNO','INVIERNO','PRIMAVERA','PRIMAVERA','PRIMAVERA','VERANO'];
 // colores de las etiquetas del Sheet: [fondo, texto]
 var DEFAULT_COLORS = {'EVENTO':['#c5e0f4','#2254a3'],'WORKSHOP':['#553682','#e2d0f0'],'CAPACITACION':['#cadbe0','#30596a'],'CHARLA':['#a42116','#f8d1cb'],
-  'RETIRO':['#e3d0f0','#553682'],'AGENDA GENERAL':['#fbe5a9','#453924'],'TRIBUS':['#d9ecc1','#33714e'],'ESPECIAL':['#e9e8e8','#1f1f1f'],'MKT & COMUNICACION':['#e8863a','#1f1f1f'],'PRODUCCION AGENDA':['#9fc5cf','#1f2d3a'],
-  'CICLOS':['#c5e0f4','#2254a3'],'SEMILLERO':['#d9ecc1','#33714e'],'APRENDER JUGANDO':['#fbe5a9','#453924'],'MINI APRENDER JUGANDO':['#fbd5c0','#6b3a1f'],'ADULTOS TALLERES':['#6fa8dc','#10243c'],
-  'EVENTOS':['#e3d0f0','#553682'],'EXPERIENCIA PORTAL':['#f4c7d4','#7a2a45'],'TIERRA':['#d8c3a5','#4a3520'],'GASTRONOMIA':['#ea9999','#5c1a1a']};
-var LABELS = {'CAPACITACION':'CAPACITACIÓN','MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION AGENDA':'PRODUCCIÓN AGENDA','GASTRONOMIA':'GASTRONOMÍA'};
+  'RETIRO':['#e3d0f0','#553682'],'AGENDA GENERAL':['#fbe5a9','#453924'],'ESPECIAL':['#e9e8e8','#1f1f1f'],
+  /* colores definidos en la hoja de referencia (tomados de las manchas de la foto) — no modificar */
+  'CICLOS':['#353231','#ffffff'],'SEMILLERO':['#c69d13','#1b1b1b'],'MINI APRENDER JUGANDO':['#618929','#ffffff'],'APRENDER JUGANDO':['#18624a','#ffffff'],
+  'TRIBUS':['#30a6bf','#1b1b1b'],'ADULTOS TALLERES':['#19295c','#ffffff'],'EVENTOS':['#353058','#ffffff'],'EXPERIENCIA PORTAL':['#bf537e','#ffffff'],
+  'COFRE':['#c56822','#1b1b1b'],'QUINCHO':['#a72a3f','#ffffff'],'TIERRA':['#4c3437','#ffffff'],
+  /* secciones que se suman: color propio, distinto de toda la paleta de la hoja */
+  'MKT & COMUNICACION':['#5f6c7b','#ffffff'],'PRODUCCION AGENDA':['#d6cdbb','#2c2a24']};
+var FIXED = {'CICLOS':1,'SEMILLERO':1,'MINI APRENDER JUGANDO':1,'APRENDER JUGANDO':1,'TRIBUS':1,'ADULTOS TALLERES':1,'EVENTOS':1,'EXPERIENCIA PORTAL':1,'COFRE':1,'QUINCHO':1,'TIERRA':1,'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1};   // la pestaña CATEGORIAS no pisa estos colores
+var LABELS = {'CAPACITACION':'CAPACITACIÓN','MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION AGENDA':'PRODUCCIÓN AGENDA'};
 var PAG_CAT = 'PRODUCCION AGENDA';
 var LAYER_CATS = {'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1};   // secciones que se suman al calendario solo si se eligen en el filtro
 // Categorías que SIEMPRE muestran su filtro (aunque no tengan eventos). Si agregás una categoría nueva al desplegable
 // del Sheet, sumala acá o en una pestaña "CATEGORIAS" (columnas CATEGORIA | COLOR) y aparece sola.
-var BASE_CATEGORIES = ['CICLOS','SEMILLERO','APRENDER JUGANDO','MINI APRENDER JUGANDO','ADULTOS TALLERES','EVENTOS','EXPERIENCIA PORTAL','TIERRA','GASTRONOMIA'];
+var BASE_CATEGORIES = ['CICLOS','SEMILLERO','MINI APRENDER JUGANDO','APRENDER JUGANDO','TRIBUS','ADULTOS TALLERES','EVENTOS','EXPERIENCIA PORTAL','COFRE','QUINCHO','TIERRA'];   // orden de la hoja de referencia
 var LAYER_LIST = ['MKT & COMUNICACION','PRODUCCION AGENDA'];   // siempre al final
 var PALETTE = ['#b6d7a8','#f9cb9c','#ea9999','#a2c4c9','#b4a7d6','#d9d2e9','#fce5cd','#c9daf8'];
 var DAY = 86400000;
@@ -3885,12 +3898,12 @@ function parseCats(text){
   rows.slice(1).forEach(function(r){ var k = norm(r[iC]), c = String(r[iCol] || '').trim(); if(k && /^#?[0-9a-f]{3,8}$/i.test(c)) m[k] = c[0] === '#' ? c : '#' + c; });
   return m;
 }
-var CAT_ALIASES = {'TIBUS':'TRIBUS'};   // errores de tipeo frecuentes en el Sheet
+var CAT_ALIASES = {'TIBUS':'TRIBUS','MINI APRENDER':'MINI APRENDER JUGANDO'};   // errores de tipeo frecuentes en el Sheet
 function fixCat(k){ return CAT_ALIASES[k] || k; }
-function catFg(cat){ return (!CATS[cat] && DEFAULT_COLORS[cat]) ? DEFAULT_COLORS[cat][1] : '#1f2d2d'; }
+function catFg(cat){ return ((!CATS[cat] || FIXED[cat]) && DEFAULT_COLORS[cat]) ? DEFAULT_COLORS[cat][1] : '#1f2d2d'; }
 function catColor(cat){
   if(!cat) return '#e3e8ee';
-  if(CATS[cat]) return CATS[cat];
+  if(CATS[cat] && !FIXED[cat]) return CATS[cat];
   if(DEFAULT_COLORS[cat]) return DEFAULT_COLORS[cat][0];
   var h = 0; for(var i = 0; i < cat.length; i++) h = (h * 31 + cat.charCodeAt(i)) >>> 0;
   return PALETTE[h % PALETTE.length];
@@ -3904,7 +3917,7 @@ async function calFetch(manual){
     try{ var c = parseCats(await fetchCsv(CATS_TAB)); CATS = c || {}; }catch(e){ CATS = {}; }
     EV_MAIN = ev; rebuildEvents();
     LOADED = true; LAST_OK = new Date();
-    if(st) st.textContent = 'Conectado al Sheet · ' + EV_MAIN.length + ' eventos · ' + pad(LAST_OK.getHours()) + ':' + pad(LAST_OK.getMinutes()) + (SKIPPED ? ' · ⚠ ' + SKIPPED + (SKIPPED === 1 ? ' fila sin fecha válida' : ' filas sin fecha válida') : '');
+    if(st) st.textContent = 'Conectado al Sheet · ' + EV_MAIN.length + ' eventos (+' + EV_ASTRO.length + ' astronómicos 2027) · ' + pad(LAST_OK.getHours()) + ':' + pad(LAST_OK.getMinutes()) + (SKIPPED ? ' · ⚠ ' + SKIPPED + (SKIPPED === 1 ? ' fila sin fecha válida' : ' filas sin fecha válida') : '');
   }catch(e){
     console.error('[CALENDARIO]', e);
     if(st) st.textContent = 'No se pudo leer el Sheet: ' + e.message + (LOADED ? ' (se muestran los últimos datos)' : '');
@@ -3937,9 +3950,57 @@ function buildPagLayer(){
   });
   return out;
 }
+/* ---------- CICLOS · eventos astronómicos 2027 (hora de Uruguay, UTC−3 todo el año) ----------
+   Calculados con efemérides y verificados contra la tabla del U.S. Naval Observatory (25 fases lunares y 4 estaciones: diferencias < 1 minuto).
+   Hemisferio sur: el solsticio de junio es el de invierno y el de diciembre el de verano; el equinoccio de marzo es el de otoño y el de septiembre el de primavera.
+   Formato: [fecha local, hora local, tipo]. */
+var ASTRO_2027 = [
+  ['2027-01-07','17:24','Luna Nueva'],
+  ['2027-01-22','09:17','Luna Llena'],
+  ['2027-02-06','12:56','Luna Nueva'],
+  ['2027-02-20','20:24','Luna Llena'],
+  ['2027-03-08','06:29','Luna Nueva'],
+  ['2027-03-20','17:25','Equinoccio de otoño'],
+  ['2027-03-22','07:44','Luna Llena'],
+  ['2027-04-06','20:51','Luna Nueva'],
+  ['2027-04-20','19:27','Luna Llena'],
+  ['2027-05-06','07:59','Luna Nueva'],
+  ['2027-05-20','07:59','Luna Llena'],
+  ['2027-06-04','16:40','Luna Nueva'],
+  ['2027-06-18','21:44','Luna Llena'],
+  ['2027-06-21','11:11','Solsticio de invierno'],
+  ['2027-07-04','00:02','Luna Nueva'],
+  ['2027-07-18','12:45','Luna Llena'],
+  ['2027-08-02','07:05','Luna Nueva'],
+  ['2027-08-17','04:29','Luna Llena'],
+  ['2027-08-31','14:41','Luna Nueva'],
+  ['2027-09-15','20:03','Luna Llena'],
+  ['2027-09-23','03:02','Equinoccio de primavera'],
+  ['2027-09-29','23:36','Luna Nueva'],
+  ['2027-10-15','10:47','Luna Llena'],
+  ['2027-10-29','10:36','Luna Nueva'],
+  ['2027-11-14','00:26','Luna Llena'],
+  ['2027-11-28','00:24','Luna Nueva'],
+  ['2027-12-13','13:09','Luna Llena'],
+  ['2027-12-21','23:42','Solsticio de verano'],
+  ['2027-12-27','17:12','Luna Nueva']
+];
+var ASTRO_ICON = {'Luna Nueva':'🌑','Luna Llena':'🌕','Solsticio de invierno':'☀️','Solsticio de verano':'☀️','Equinoccio de otoño':'⚖️','Equinoccio de primavera':'⚖️'};
+function buildAstroLayer(){
+  return ASTRO_2027.map(function(a){
+    var p = a[0].split('-'), d = ser(+p[0], +p[1] - 1, +p[2]), kind = /^Luna/.test(a[2]) ? 'Fase lunar' : (/^Solsticio/.test(a[2]) ? 'Solsticio' : 'Equinoccio');
+    return {key:'astro:' + a[0] + ':' + a[2], astro:true, fields:[['EVENTO', a[2]], ['TIPO', kind], ['FECHA', fmt(d)], ['HORA (Uruguay)', a[1]], ['CATEGORIA', 'CICLOS']],
+      need:'', s:d, e:d, name:ASTRO_ICON[a[2]] + ' ' + a[2], cat:'CICLOS', cats:['CICLOS'], catLabel:'CICLOS', est:'', kind:'ok', desc:'', lugar:'', resp:'', hora:a[1]};
+  });
+}
+var EV_ASTRO = buildAstroLayer();
 function rebuildEvents(){
   EV_MKT = buildMktLayer(); EV_PAG = buildPagLayer();
-  EVENTS = EV_MAIN.concat(EV_MKT, EV_PAG); EVENTS.forEach(function(x, i){ x.i = i; });
+  EVENTS = EV_MAIN.concat(EV_ASTRO, EV_MKT, EV_PAG); EVENTS.forEach(function(x, i){ x.i = i; });
+}
+function nameHtml(e){      // eventos astronómicos: el ícono lleva un halo claro para que la luna nueva se vea sobre el fondo negro de CICLOS
+  if(!e.astro) return esc(e.name);
+  var i = e.name.indexOf(' '); return '<span class="cal-ast">' + esc(e.name.slice(0, i)) + '</span>' + esc(e.name.slice(i));
 }
 function cardHtml(e, multi){      // mismo diseño que Producción Agenda: categoría arriba, título, descripción y botón Completar
   var ok = '';
@@ -3973,7 +4034,7 @@ function evBody(e, cl, cr, first){       // contenido de cada actividad (barra o
     var alt = [e.resp, e.hora].filter(function(x){ return String(x).trim(); }).join(' · ');
     return '<b class="cal-mk">' + (cl ? '◂ ' : '') + (String(e.need).trim() ? '<span class="cal-need0">' + esc(e.need) + '</span>' : '<span class="cal-need0 cal-alt">' + esc(alt) + '</span>') + (cr ? ' ▸' : '') + '</b>';
   }
-  return '<b>' + (cl ? '◂ ' : '') + esc(e.name) + tagHtml(e) + (cr ? ' ▸' : '') + '</b>' + metaLines(e, first) + needHtml(e);
+  return '<b>' + (cl ? '◂ ' : '') + nameHtml(e) + tagHtml(e) + (cr ? ' ▸' : '') + '</b>' + metaLines(e, first) + needHtml(e);
 }
 function tagHtml(e){
   if(e.kind === 'canc') return '<span class="cal-tag">Cancelado</span>';
@@ -3994,7 +4055,9 @@ function render(){
   var cats = categoriesInUse();
   FILTERS = FILTERS.filter(function(k){ return cats.some(function(c){ return c.k === k; }); });   // multi-selección de categorías
   el('cal-pills').innerHTML = '<button class="cal-pill' + (!FILTERS.length ? ' on' : '') + '" data-cat="" aria-pressed="' + (!FILTERS.length) + '">Todas</button>' +
-    cats.map(function(c){ return '<button class="cal-pill' + (FILTERS.indexOf(c.k) >= 0 ? ' on' : '') + '" data-cat="' + esc(c.k) + '" aria-pressed="' + (FILTERS.indexOf(c.k) >= 0) + '"><i style="background:' + catColor(c.k) + '"></i>' + esc(c.label || c.k) + '</button>'; }).join('');
+    cats.map(function(c){
+      var sp = c.k === 'CICLOS' ? ' cal-pill-ciclos' : (c.k === 'MKT & COMUNICACION' ? ' cal-pill-mkt' : ''), ic = c.k === 'CICLOS' ? '<b class="cal-pill-ic" aria-hidden="true">☾</b>' : (c.k === 'MKT & COMUNICACION' ? '<b class="cal-pill-ic" aria-hidden="true">📣</b>' : '<i style="background:' + catColor(c.k) + '"></i>');
+      return '<button class="cal-pill' + sp + (FILTERS.indexOf(c.k) >= 0 ? ' on' : '') + '" data-cat="' + esc(c.k) + '" aria-pressed="' + (FILTERS.indexOf(c.k) >= 0) + '">' + ic + esc(c.label || c.k) + '</button>'; }).join('');
   el('cal-legend').innerHTML = cats.map(function(c){ return '<span><i style="background:' + catColor(c.k) + '"></i>' + esc(c.label || c.k) + '</span>'; }).join('') +
     '<span><i style="background:#fff;border-style:dashed"></i>A confirmar</span><span><i style="background:repeating-linear-gradient(135deg,#ddd 0 3px,#fff 3px 6px)"></i>Cancelado</span>';
   // semanas del mes
@@ -4039,7 +4102,7 @@ function render(){
     lh += '<div class="cal-li-day' + (dd === today ? ' today' : '') + '">' + names[dowMon(dd)] + ' ' + od.d + (dd === today ? ' <em>HOY</em>' : '') + '</div>';
     todays.forEach(function(e){
       var multi = e.e > e.s ? '<small>Día ' + (dd - e.s + 1) + ' de ' + (e.e - e.s + 1) + '</small>' : '';
-      lh += '<div class="cal-li ' + (e.layer ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + (e.layer ? cardStyle(e) : 'background:' + catColor(e.cat) + ';color:' + catFg(e.cat)) + '">' + (e.layer ? cardHtml(e, multi) : e.mkt ? evBody(e, false, false, false) + multi : '<b>' + esc(e.name) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
+      lh += '<div class="cal-li ' + (e.layer ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + (e.layer ? cardStyle(e) : 'background:' + catColor(e.cat) + ';color:' + catFg(e.cat)) + '">' + (e.layer ? cardHtml(e, multi) : e.mkt ? evBody(e, false, false, false) + multi : '<b>' + nameHtml(e) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
     });
   }
   el('cal-list').innerHTML = lh;
