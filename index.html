@@ -1062,7 +1062,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 09-12 AG</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 09-12 AH</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -3917,7 +3917,7 @@ async function calFetch(manual){
     try{ var c = parseCats(await fetchCsv(CATS_TAB)); CATS = c || {}; }catch(e){ CATS = {}; }
     EV_MAIN = ev; rebuildEvents();
     LOADED = true; LAST_OK = new Date();
-    if(st) st.textContent = 'Conectado al Sheet · ' + EV_MAIN.length + ' eventos (+' + EV_ASTRO.length + ' astronómicos 2027) · ' + pad(LAST_OK.getHours()) + ':' + pad(LAST_OK.getMinutes()) + (SKIPPED ? ' · ⚠ ' + SKIPPED + (SKIPPED === 1 ? ' fila sin fecha válida' : ' filas sin fecha válida') : '');
+    if(st) st.textContent = 'Conectado al Sheet · ' + EV_MAIN.length + ' eventos (+' + EV_ASTRO.length + ' astronómicos) · ' + pad(LAST_OK.getHours()) + ':' + pad(LAST_OK.getMinutes()) + (SKIPPED ? ' · ⚠ ' + SKIPPED + (SKIPPED === 1 ? ' fila sin fecha válida' : ' filas sin fecha válida') : '');
   }catch(e){
     console.error('[CALENDARIO]', e);
     if(st) st.textContent = 'No se pudo leer el Sheet: ' + e.message + (LOADED ? ' (se muestran los últimos datos)' : '');
@@ -3950,11 +3950,14 @@ function buildPagLayer(){
   });
   return out;
 }
-/* ---------- CICLOS · eventos astronómicos 2027 (hora de Uruguay, UTC−3 todo el año) ----------
+/* ---------- CICLOS · eventos astronómicos: diciembre 2026 + todo 2027 (hora de Uruguay, UTC−3 todo el año) ----------
    Calculados con efemérides y verificados contra la tabla del U.S. Naval Observatory (25 fases lunares y 4 estaciones: diferencias < 1 minuto).
    Hemisferio sur: el solsticio de junio es el de invierno y el de diciembre el de verano; el equinoccio de marzo es el de otoño y el de septiembre el de primavera.
    Formato: [fecha local, hora local, tipo]. */
 var ASTRO_2027 = [
+  ['2026-12-08','21:52','Luna Nueva'],
+  ['2026-12-21','17:50','Solsticio de verano'],
+  ['2026-12-23','22:28','Luna Llena'],
   ['2027-01-07','17:24','Luna Nueva'],
   ['2027-01-22','09:17','Luna Llena'],
   ['2027-02-06','12:56','Luna Nueva'],
