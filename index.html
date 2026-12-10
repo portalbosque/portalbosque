@@ -1062,7 +1062,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 09-12 AH</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 10-12 AI</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4253,7 +4253,7 @@ const MKT_CSV_PUBLISHED = '';
 const MKT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwsTNR_as-DxRTWb-PLsh1Cj58T5WmxaH7JahcwC4C9PVTu9vzmP3OSTYGJ9r2RRrMGkg/exec';
 
 // Quién puede completar una tarea (selección obligatoria). El Apps Script valida la misma lista (QUIENES_COMPLETAN).
-const MKT_QUIENES = ['Alexa','Nico','Facu','Andrea','Pili','Valen'];
+let MKT_QUIENES = ['Alexa','Nico','Facu','Andrea','Pili','Valen'];   // lista de respaldo; la lista vigente la manda el Apps Script de MKT (QUIENES_COMPLETAN)
 let MKT_SRV_REQ = null;   // true cuando el Apps Script publicado exige responsable para completar (versión nueva)
 let MKT_DATA = [], MKT_ROW_MAP = [];
 let MKT_BASE_STATUS = '', MKT_LINK = {ok:null, msg:''}, MKT_AVISOS = [];   // avisos del Apps Script (tareas sin responsable/sin mail, errores de envío)
@@ -4357,6 +4357,7 @@ async function syncEstadosMkt(){
       if(resData.ok&&resData.estados){
         resData.estados.forEach(e=>{const idx=MKT_ROW_MAP.indexOf(e.row);if(idx!==-1&&MKT_DATA[idx]){MKT_DATA[idx].completado=e.completado;MKT_DATA[idx].completadoPor=e.completado?(e.por||''):'';mktSetPorField(MKT_DATA[idx]);}});
         MKT_SRV_REQ=resData.requiereResponsable===true;
+    if(Array.isArray(resData.responsables)){ const L=resData.responsables.map(x=>String(x).trim()).filter(Boolean); if(L.length) MKT_QUIENES=L; }
         MKT_LINK={ok:true,msg:''};
         MKT_AVISOS=Array.isArray(resData.avisos)?resData.avisos:[];
       }else MKT_LINK={ok:false,msg:'El Apps Script respondió con error: '+(resData.error||'respuesta inesperada')};
