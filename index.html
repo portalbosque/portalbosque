@@ -1072,7 +1072,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 AU</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 AV</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4612,9 +4612,13 @@ function buildTaskLayer(){
   (B.list() || []).forEach(function(t){
     var m = String(t.limite || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return;
     var s = ser(+m[1], +m[2] - 1, +m[3]), c = fixCat(norm(t.categoria)), cancel = t.estado === 'CANCELADO';
+    var m2 = String(t.cierre || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), last = m2 ? ser(+m2[1], +m2[2] - 1, +m2[3]) : s;
+    if(last < s) last = s; if(last - s > 366) last = s + 366;
     var rt = B.respText(t), bits = [t.titulo, rt || 'Sin responsable'];
-    out.push({key:'task:' + t.id, task:true, taskId:t.id, layer:'task', fields:[], need:'', s:s, e:s, name:t.evento || t.titulo, cat:c, cats:[c], catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (LABELS[c] || c),
-      accent:catColor(c), est:'', estCode:t.estado, estTxt:B.estadoLabel(t.estado), kind:'ok', desc:'', lugar:'', resp:rt, hora:'', done:cancel, por:'', canOk:false, cardDesc:bits.join(' · ')});
+    for(var d = s; d <= last; d++){      // una tarjeta por cada día del rango (día por día)
+      out.push({key:'task:' + t.id + ':' + d, task:true, taskId:t.id, fields:[], need:'', s:d, e:d, name:t.evento || t.titulo, cat:c, cats:[c], catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (LABELS[c] || c),
+        accent:catColor(c), est:'', estCode:t.estado, estTxt:B.estadoLabel(t.estado), kind:(cancel ? 'canc' : ''), desc:t.titulo, lugar:'', resp:rt || 'Sin responsable', hora:'', done:false, por:'', canOk:false});
+    }
   });
   return out;
 }
@@ -4655,6 +4659,7 @@ function metaLines(e, first){
 function needHtml(e){ return e.need && String(e.need).trim() ? '<span class="cal-need">' + esc(e.need) + '</span>' : ''; }
 function evBody(e, cl, cr, first){       // contenido de cada actividad (barra o ítem de lista)
   if(e.layer) return cardHtml(e);
+  if(e.task) return '<b>' + (cl ? '◂ ' : '') + esc(e.name) + (cr ? ' ▸' : '') + '</b><span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '">' + esc(e.estTxt) + '</span>' + metaLines(e, first);
   if(e.mkt){       // MKT: la NECESIDAD es el contenido; si está vacía se muestran responsable y horario reales de la fila
     var alt = [e.resp, e.hora].filter(function(x){ return String(x).trim(); }).join(' · ');
     return '<b class="cal-mk">' + (cl ? '◂ ' : '') + (String(e.need).trim() ? '<span class="cal-need0">' + esc(e.need) + '</span>' : '<span class="cal-need0 cal-alt">' + esc(alt) + '</span>') + (cr ? ' ▸' : '') + '</b>';
@@ -5060,14 +5065,16 @@ function openForm(opts){
     var t = opts.id ? find(opts.id) : null;
     if(opts.id && !t){ toast('La tarea ya no existe', true); return; }
     var C = api(), cats = C.cats();
-    var v = t || {evento:'', titulo:'', limite:opts.fecha || '', responsable:[], categoria:'', estado:'A CONFIRMAR'};
+    var v = t || {evento:'', titulo:'', limite:opts.fecha || '', cierre:'', responsable:[], categoria:'', estado:'A CONFIRMAR'};
     var catKey = v.categoria ? C.fix(C.norm(v.categoria)) : '';
     var oCats = '<option value="">Elegir categoría…</option>' + cats.map(function(c){ return '<option value="' + esc(c.k) + '"' + (c.k === catKey ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('');
     var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
     var P = {resp:toArr(v.responsable)};
     var info = t ? 'Creada el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc(fmtStamp(t.actualizada)) : '') : '';
     var html = '<div class="tk-f">' +
-      '<label>Fecha (día / mes / año)<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
+      '<div class="tk-row"><label>Fecha de inicio<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
+      '<label>Fecha de cierre<input type="date" id="tk-cierre" value="' + esc(v.cierre) + '"></label></div>' +
+      '<div class="tk-info" style="margin-top:-.3rem">Si dura varios días, elegí inicio y cierre: se ve día por día en el calendario. Si es un solo día, dejá el cierre vacío.</div>' +
       '<label>Nombre del evento<input type="text" id="tk-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(v.evento) + '"></label>' +
       '<label>Tarea<input type="text" id="tk-titulo" maxlength="140" placeholder="Ej: Es en el PEZ con escenario 360 y posible show de danza previo." value="' + esc(v.titulo) + '"></label>' +
       '<label>Categoría<select id="tk-cat">' + oCats + '</select></label>' +
@@ -5083,17 +5090,20 @@ function openForm(opts){
     paint();
     var el = function(id){ return document.getElementById(id); };
     el('tk-cat').onchange = paint;
+    el('tk-limite').onchange = function(){ var c = el('tk-cierre'); if(c.value && c.value < this.value) c.value = this.value; };
     el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
     paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)');
     function collect(){
       addTyped('resp', P);        // lo que quedó escrito sin confirmar también cuenta
-      return {limite:el('tk-limite').value, evento:el('tk-evento').value.trim(), titulo:el('tk-titulo').value.trim(), categoria:el('tk-cat').value,
+      return {limite:el('tk-limite').value, cierre:el('tk-cierre').value, evento:el('tk-evento').value.trim(), titulo:el('tk-titulo').value.trim(), categoria:el('tk-cat').value,
               responsable:P.resp.slice(), estado:el('tk-est').value};
     }
     function fail(m){ el('tk-err').textContent = m; }
     el('tk-save').onclick = function(){
       var f = collect();
-      if(!f.limite) return fail('Elegí la fecha.');
+      if(!f.limite) return fail('Elegí la fecha de inicio.');
+      if(f.cierre && f.cierre < f.limite) return fail('La fecha de cierre no puede ser anterior a la de inicio.');
+      if(f.cierre && isoToSer(f.cierre) - isoToSer(f.limite) > 366) return fail('El rango es demasiado largo (máximo 1 año).');
       if(!f.evento) return fail('Escribí el nombre del evento.');
       if(!f.titulo) return fail('Escribí la tarea.');
       if(!f.categoria) return fail('Elegí una categoría.');
