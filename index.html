@@ -1072,7 +1072,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 BB</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 BC</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -5791,13 +5791,13 @@ function closePop(){
 }
 document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && OPEN){ ev.stopPropagation(); closePop(); } }, true);
 
-function call(params){
+function call(params, minV){
   var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
   return fetch(MKT_APPS_SCRIPT_URL + '?' + q + '&t=' + Date.now()).then(function(r){ return r.text(); }).then(function(t){
     var j = null; try{ j = JSON.parse(t); }catch(e){}
     if(!j) throw new Error('El Apps Script no devolvió datos (¿está publicado como "Cualquier persona"?)');
     if(j.ok !== true) throw new Error(j.error || 'respuesta inválida');
-    if(typeof j.mktV !== 'number' || j.mktV < 2) throw new Error('Falta actualizar el Apps Script de MKT: pegá el código nuevo y publicá una "New version"');
+    if(typeof j.mktV !== 'number' || j.mktV < (minV || 2)) throw new Error('Falta actualizar el Apps Script de MKT: pegá el código nuevo y publicá una "New version"');
     return j;
   });
 }
@@ -5825,7 +5825,7 @@ function openForm(opts){
     (r && r.completado ? '<div class="mf-por">✓ Completada' + (r.completadoPor ? ' por ' + esc(r.completadoPor) : '') + ' (esto no cambia al editar)</div>'
       : '<div class="tk-info">Quién completa: al tocar <b>Completar</b> se elige la persona (' + esc((typeof MKT_QUIENES !== 'undefined' ? MKT_QUIENES : []).join(', ')) + ') y queda registrada como “✓ Completó: …”.</div>') +
     '<div class="tk-err" id="mf-err"></div>' +
-    '<div class="tk-btns"><button type="button" class="cal-btn pri" id="mf-save">' + (r ? 'Guardar cambios' : 'Crear tarea') + '</button><button type="button" class="cal-btn" id="mf-cancel">Cancelar</button></div></div>';
+    '<div class="tk-btns"><button type="button" class="cal-btn pri" id="mf-save">' + (r ? 'Guardar cambios' : 'Crear tarea') + '</button><button type="button" class="cal-btn" id="mf-cancel">Cancelar</button>' + (r ? '<button type="button" class="cal-btn del" id="mf-del">Eliminar</button>' : '') + '</div></div>';
   var d = popEl();
   $('mf-pop-t').textContent = r ? 'Editar tarea · MKT & Comunicación' : 'Nueva tarea · MKT & Comunicación';
   $('mf-body').innerHTML = html; $('mf-body').scrollTop = 0;
@@ -5837,6 +5837,14 @@ function openForm(opts){
   }
   paintDia(); $('mf-fecha').onchange = paintDia; $('mf-fecha').oninput = paintDia;
   $('mf-cancel').onclick = closePop;
+  if(r) $('mf-del').onclick = function(){
+    var b = this;
+    if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = '¿Seguro? Tocá de nuevo para eliminar'; return; }
+    if(BUSY) return; BUSY = true; b.disabled = true; b.textContent = 'Eliminando…';
+    call({action:'delete', row:sheetRow, n:nrm(orig.necesidad).toLowerCase().slice(0, 25)}, 3).then(function(){
+      BUSY = false; closePop(); toast('Tarea eliminada de la planilla'); return fetchMkt();
+    }).catch(function(e){ BUSY = false; b.disabled = false; b.classList.remove('sure'); b.textContent = 'Eliminar'; $('mf-err').textContent = 'No se pudo eliminar: ' + (e && e.message || e); });
+  };
   function fail(m){ $('mf-err').textContent = m; }
   $('mf-save').onclick = function(){
     if(BUSY) return;
@@ -6231,14 +6239,14 @@ function closePop(){
 }
 document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && OPEN){ ev.stopPropagation(); closePop(); } }, true);
 
-function call(params){
+function call(params, minV){
   var url = B() && B().url(); if(!url) return Promise.reject(new Error('Falta conectar el Apps Script de Producción Agenda'));
   var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
   return fetch(url + '?' + q + '&t=' + Date.now()).then(function(r){ return r.text(); }).then(function(t){
     var j = null; try{ j = JSON.parse(t); }catch(e){}
     if(!j) throw new Error('El Apps Script no devolvió datos (¿está publicado como "Cualquier persona"?)');
     if(j.ok !== true) throw new Error(j.error || 'respuesta inválida');
-    if(typeof j.pagV !== 'number' || j.pagV < 2) throw new Error('Falta actualizar el Apps Script de Producción Agenda: pegá el código nuevo y publicá una "New version"');
+    if(typeof j.pagV !== 'number' || j.pagV < (minV || 2)) throw new Error('Falta actualizar el Apps Script de Producción Agenda: pegá el código nuevo y publicá una "New version"');
     return j;
   });
 }
@@ -6267,7 +6275,7 @@ function openForm(opts){
     '<div class="tk-lab">Categoría (podés elegir más de una)<div class="tk-cats" id="pf-cats">' + cats.map(function(c){ return '<button type="button" class="tk-cat" data-k="' + esc(c.k) + '" aria-pressed="false">' + esc(c.label) + '</button>'; }).join('') + '</div></div>' +
     '<label>Estado<select id="pf-est" class="tk-estsel tk-est-' + orig.estado.replace(/ /g, '-') + '">' + oEst + '</select></label>' +
     '<div class="tk-err" id="pf-err"></div>' +
-    '<div class="tk-btns"><button type="button" class="cal-btn pri" id="pf-save">' + (r ? 'Guardar cambios' : 'Crear tarea') + '</button><button type="button" class="cal-btn" id="pf-cancel">Cancelar</button></div></div>';
+    '<div class="tk-btns"><button type="button" class="cal-btn pri" id="pf-save">' + (r ? 'Guardar cambios' : 'Crear tarea') + '</button><button type="button" class="cal-btn" id="pf-cancel">Cancelar</button>' + (r ? '<button type="button" class="cal-btn del" id="pf-del">Eliminar</button>' : '') + '</div></div>';
   var d = popEl();
   $('pf-pop-t').textContent = r ? 'Editar tarea · Producción Agenda' : 'Nueva tarea · Producción Agenda';
   $('pf-body').innerHTML = html; $('pf-body').scrollTop = 0;
@@ -6284,6 +6292,14 @@ function openForm(opts){
   $('pf-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
   $('pf-ini').onchange = function(){ var f = $('pf-fin'); if(f.value && f.value < this.value) f.value = this.value; };
   $('pf-cancel').onclick = closePop;
+  if(r) $('pf-del').onclick = function(){
+    var b = this;
+    if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = '¿Seguro? Tocá de nuevo para eliminar'; return; }
+    if(BUSY) return; BUSY = true; b.disabled = true; b.textContent = 'Eliminando…';
+    call({action:'delete', row:r.row, n:norm(r.name).slice(0, 25)}, 3).then(function(){
+      BUSY = false; closePop(); toast('Tarea eliminada de la planilla'); return B().reload();
+    }).catch(function(e){ BUSY = false; b.disabled = false; b.classList.remove('sure'); b.textContent = 'Eliminar'; $('pf-err').textContent = 'No se pudo eliminar: ' + (e && e.message || e); });
+  };
   function fail(m){ $('pf-err').textContent = m; }
   $('pf-save').onclick = function(){
     if(BUSY) return;
