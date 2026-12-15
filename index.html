@@ -1072,7 +1072,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 14-12 AO</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 AS</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4344,7 +4344,7 @@ var LAYER_LIST = ['MKT & COMUNICACION','PRODUCCION AGENDA'];   // siempre al fin
 var PALETTE = ['#b6d7a8','#f9cb9c','#ea9999','#a2c4c9','#b4a7d6','#d9d2e9','#fce5cd','#c9daf8'];
 var DAY = 86400000;
 
-var SKIPPED = 0, MKT_FAIL = false, EVENTS = [], EV_MAIN = [], EV_MKT = [], EV_PAG = [], CATS = {}, FILTERS = [], VIEW = null, LOADED = false, LAST_OK = null;
+var SKIPPED = 0, MKT_FAIL = false, EVENTS = [], EV_MAIN = [], EV_MKT = [], EV_PAG = [], EV_TASK = [], CATS = {}, FILTERS = [], VIEW = null, LOADED = false, LAST_OK = null;
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function norm(s){ return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase(); }
@@ -4604,9 +4604,25 @@ function buildAstroLayer(){
   });
 }
 var EV_ASTRO = buildAstroLayer();
+/* Tareas del equipo (se guardan en el Apps Script "Núcleo Tareas"; ver bloque TAREAS). Usan las categorías y colores existentes. */
+function buildTaskLayer(){
+  var out = [], B = window.TASK_BRIDGE;
+  if(!B) return out;
+  var today = todaySer();
+  (B.list() || []).forEach(function(t){
+    var m = String(t.limite || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return;
+    var s = ser(+m[1], +m[2] - 1, +m[3]), c = fixCat(norm(t.categoria)), done = t.estado === 'FINALIZADA', late = !done && s < today;
+    var rt = B.respText(t), bits = [rt || 'Sin responsable'];
+    if(t.prioridad === 'ALTA' || t.prioridad === 'URGENTE') bits.push('Prioridad ' + B.prioLabel(t.prioridad).toLowerCase());
+    if(late) bits.push('⚠ Vencida');
+    out.push({key:'task:' + t.id, task:true, taskId:t.id, layer:'task', fields:[], need:'', s:s, e:s, name:t.titulo, cat:c, cats:[c], catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (LABELS[c] || c),
+      accent:catColor(c), est:B.estadoLabel(t.estado), kind:'ok', desc:'', lugar:'', resp:rt, hora:'', done:done, por:'', canOk:true, cardDesc:bits.join(' · ')});
+  });
+  return out;
+}
 function rebuildEvents(){
-  EV_MKT = buildMktLayer(); EV_PAG = buildPagLayer();
-  EVENTS = EV_MAIN.concat(EV_ASTRO, EV_MKT, EV_PAG); EVENTS.forEach(function(x, i){ x.i = i; });
+  EV_MKT = buildMktLayer(); EV_PAG = buildPagLayer(); EV_TASK = buildTaskLayer();
+  EVENTS = EV_MAIN.concat(EV_ASTRO, EV_MKT, EV_PAG, EV_TASK); EVENTS.forEach(function(x, i){ x.i = i; });
 }
 function nameHtml(e){      // eventos astronómicos: el ícono lleva un halo claro para que la luna nueva se vea sobre el fondo negro de CICLOS
   if(!e.astro) return esc(e.name);
@@ -4619,7 +4635,7 @@ function cardHtml(e, multi){      // mismo diseño que Producción Agenda: categ
     (e.cardDesc ? '<small class="cal-card-d">' + esc(e.cardDesc) + '</small>' : '') + (multi || '') +
     (e.done && e.por ? '<div class="cal-card-por">✓ Completó: ' + esc(e.por) + '</div>' : '') + ok;
 }
-function cardStyle(e){ return 'background:#f6f9fc;color:#1f2a36;border-left:4px solid ' + (e.accent || catColor(e.cat)) + ';'; }
+function cardStyle(e){ return 'background:#f6f9fc;color:#1f2a36;border-left:4px solid ' + (e.accent || catColor(e.cat)) + (e.task ? ' !important' : '') + ';'; }   // las tareas muestran el color de su categoría en el borde
 function monthNow(){ var t = fromSer(todaySer()); return {y:t.y, m:t.m}; }
 function categoriesInUse(){
   // lista FIJA: solo estas categorías (más MKT y Producción Agenda al final). No se agregan categorías viejas de la pestaña CATEGORIAS ni de filas con valores antiguos
@@ -4685,7 +4701,7 @@ function render(){
     for(i = 0; i < 7; i++){
       var d = ws + i, o = fromSer(d), out = o.m !== m;
       bg += '<div class="' + (out ? 'out ' : '') + (d === today ? 'today' : '') + '"></div>';
-      nums += '<div class="cal-num' + (out ? ' out' : '') + (d === today ? ' today' : '') + '" style="grid-column:' + (i + 1) + '"><span>' + o.d + (o.d === 1 && out ? ' ' + MONTHS[o.m].slice(0,3).toLowerCase() : '') + '</span></div>';
+      nums += '<div class="cal-num' + (out ? ' out' : '') + (d === today ? ' today' : '') + '" style="grid-column:' + (i + 1) + '"><span>' + o.d + (o.d === 1 && out ? ' ' + MONTHS[o.m].slice(0,3).toLowerCase() : '') + '</span>' + (window.TASK_BRIDGE ? '<button type="button" class="cal-add" data-d="' + d + '" title="Nueva tarea el ' + fmtShort(d) + '" aria-label="Nueva tarea el ' + fmtShort(d) + '">+</button>' : '') + '</div>';
     }
     var lanes = [], segs = '';
     sorted.forEach(function(e){
@@ -4748,6 +4764,7 @@ function fillPop(e){
   document.getElementById('cal-pop-body').scrollTop = 0;
 }
 function openPop(e, from){
+  if(e && e.task && window.TASK_BRIDGE){ window.TASK_BRIDGE.open(e.taskId); return; }
   if(!e || !e.fields) return;
   POP = {key:e.key, s:e.s}; POP_FROM = from || null;
   var d = popEl(); fillPop(e);
@@ -4782,6 +4799,7 @@ document.addEventListener('click', function(ev){
     try{
       if(f.layer === 'mkt'){ var ix = MKT_ROW_MAP.indexOf(f.row); if(ix >= 0) window.toggleOk(ix, 'mkt'); }
       else if(f.layer === 'pag' && window.PAG_BRIDGE) window.PAG_BRIDGE.toggle(f.row);
+      else if(f.layer === 'task' && window.TASK_BRIDGE) window.TASK_BRIDGE.toggle(f.taskId);
     }catch(x){ console.error('[CALENDARIO] completar', x); }
     return;
   }
@@ -4814,6 +4832,8 @@ var tick = false;
 window.addEventListener('scroll', function(){ if(tick) return; tick = true; requestAnimationFrame(function(){ tick = false; var n = document.querySelector('.nav-bar'), s = document.getElementById('cal-sticky'); if(n && s && n.classList.contains('nav-collapsed')){ var b = Math.round(n.getBoundingClientRect().bottom); if(b > 0) s.style.setProperty('--cal-top', b + 'px'); } }); }, {passive:true});
 try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(stickyTop); }catch(e){}
 try{ if(window.ResizeObserver){ var ro = new ResizeObserver(stickyTop); var h0 = document.querySelector('.header'), n0 = document.querySelector('.nav-bar'); if(h0) ro.observe(h0); if(n0) ro.observe(n0); } }catch(e){}
+window.CAL_API = {cats:function(){ var seen = {}, l = []; BASE_CATEGORIES.forEach(function(k){ k = norm(k); if(k && !seen[k]){ seen[k] = 1; l.push({k:k, label:LABELS[k] || k}); } }); return l; },
+  color:catColor, fg:catFg, fix:fixCat, norm:norm, ser:ser, fromSer:fromSer, fmt:fmt, today:todaySer};
 window.__calTest = {parseEvents:parseEvents, parseMktEvents:parseMktEvents, rangesFromDia:rangesFromDia, events:function(){ return EVENTS; }};
 
 document.addEventListener('click', function(ev){
@@ -4846,6 +4866,294 @@ setInterval(calFetch, 5 * 60 * 1000);
 })();
 </script>
 <!-- CALENDARIO:END -->
+<!-- TAREAS:START --><style>
+  /* Tareas del equipo (dentro de Calendario). Usa las mismas clases y colores que el Calendario. */
+  #section-cal .cal-num{display:flex;align-items:center;justify-content:space-between;gap:2px}
+  .cal-add{pointer-events:auto;font:inherit;font-size:15px;line-height:1;width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid var(--cal-line,#5a85c4);background:#fff;color:var(--cal-title,#3a4f4f);cursor:pointer;opacity:.35;flex:0 0 auto;transition:opacity .12s,background .12s}
+  .cal-num:hover .cal-add,.cal-add:focus-visible{opacity:1}
+  .cal-add:hover{background:var(--cal-accent,#8cb83c);border-color:var(--cal-accent,#8cb83c);color:#fff;opacity:1}
+  @media(hover:none){.cal-add{opacity:.6}}
+  .tk-new{background:var(--cal-accent,#8cb83c)!important;border-color:var(--cal-accent,#8cb83c)!important;color:#fff!important}
+  .tk-chip{font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border,#c8d8c0);background:#fff;color:var(--text2,#3a5040);border-radius:999px;padding:.25rem .7rem;cursor:pointer}
+  .tk-chip:hover{background:#eef3e8}
+  .tk-st{font-size:11px;color:var(--text3,#6a8070);font-family:'DM Mono',monospace}
+  .tk-st.err{color:#b3261e;font-weight:700}
+  .tk-f{display:flex;flex-direction:column;gap:.7rem}
+  .tk-f label,.tk-lab{display:flex;flex-direction:column;gap:.2rem;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6a7a7a}
+  .tk-f input[type=text],.tk-f input[type=date],.tk-f select,.tk-f textarea{font:inherit;font-size:14.5px;font-weight:400;letter-spacing:0;text-transform:none;color:#1f2d2d;border:1.5px solid #cfdcec;border-radius:8px;padding:.5rem .6rem;background:#fff;width:100%}
+  .tk-f textarea{min-height:84px;resize:vertical}
+  .tk-f input:focus,.tk-f select:focus,.tk-f textarea:focus{outline:2px solid var(--cal-accent,#8cb83c);outline-offset:0;border-color:transparent}
+  .tk-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  @media(max-width:520px){.tk-row{grid-template-columns:1fr}}
+  .tk-f details{border-top:1px solid #e6ecec;padding-top:.6rem}
+  .tk-f summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--cal-title,#3a4f4f);margin-bottom:.6rem}
+  .tk-ppl{display:flex;flex-direction:column;gap:.35rem;font-weight:400;letter-spacing:0;text-transform:none}
+  .tk-sel{display:flex;flex-wrap:wrap;gap:.35rem}
+  .tk-pc{display:inline-flex;align-items:center;gap:.3rem;font-size:12.5px;font-weight:600;color:#fff;background:var(--cal-title,#3a4f4f);border-radius:999px;padding:.2rem .3rem .2rem .65rem}
+  .tk-pc button{font:inherit;font-size:15px;line-height:1;width:18px;height:18px;border:none;border-radius:50%;background:rgba(255,255,255,.28);color:#fff;cursor:pointer;padding:0}
+  .tk-pc button:hover{background:rgba(255,255,255,.5)}
+  .tk-sug{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+  .tk-sug i{font-style:normal;font-size:10.5px;color:#8a9a9a;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:.1rem}
+  .tk-sug button{font:inherit;font-size:12px;font-weight:600;border:1.5px dashed #b9c8c8;background:#fff;color:#3a4f4f;border-radius:999px;padding:.12rem .55rem;cursor:pointer}
+  .tk-sug button:hover{background:#eef3e8;border-style:solid}
+  .tk-info{font-size:11.5px;color:#6a7a7a;line-height:1.5}
+  .tk-err{font-size:13px;font-weight:700;color:#b3261e;min-height:1px}
+  .tk-btns{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.2rem}
+  .tk-btns .cal-btn.pri{background:var(--cal-title,#3a4f4f);border-color:var(--cal-title,#3a4f4f);color:#fff}
+  .tk-btns .cal-btn.ok{background:var(--cal-accent,#8cb83c);border-color:var(--cal-accent,#8cb83c);color:#fff}
+  .tk-btns .cal-btn.del{border-color:#b3261e;color:#b3261e;margin-left:auto}
+  .tk-btns .cal-btn.del.sure{background:#b3261e;color:#fff}
+  .tk-msg{font-size:14.5px;line-height:1.5;color:#1f2d2d}
+  .tk-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1100;background:#1f2d2d;color:#fff;font-size:13px;font-weight:600;padding:.6rem 1rem;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:min(92vw,460px)}
+  .tk-toast.err{background:#b3261e}
+</style>
+<script>
+(function(){
+'use strict';
+/* ====== CONFIGURACIÓN ======
+   TASKS_URL = dirección (…/exec) del Apps Script "Núcleo Tareas" publicado como Web App.
+   Mientras esté vacía, el calendario funciona igual que siempre y las tareas avisan que falta conectarlas. */
+var TASKS_URL = 'https://script.google.com/macros/s/AKfycbzyUrOSh1nYCL3tqw8X7SibyDhoWQrMjDiODluhOZwVwscLsRUZZT3Gdm9aL2uo_lDT/exec';
+var ESTADOS = [['PENDIENTE','Pendiente'],['EN PROCESO','En proceso'],['EN REVISION','En revisión'],['FINALIZADA','Finalizada']];
+var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgente']];
+
+var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function lab(list, code){ for(var i = 0; i < list.length; i++) if(list[i][0] === code) return list[i][1]; return code || ''; }
+function find(id){ for(var i = 0; i < TASKS.length; i++) if(TASKS[i].id === id) return TASKS[i]; return null; }
+function api(){ return window.CAL_API; }
+function isoToSer(s){ var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? api().ser(+m[1], +m[2] - 1, +m[3]) : null; }
+function serToIso(n){ var o = api().fromSer(n), p = function(v){ return (v < 10 ? '0' : '') + v; }; return o.y + '-' + p(o.m + 1) + '-' + p(o.d); }
+function fmtIso(s){ var n = isoToSer(s); return n == null ? '' : api().fmt(n); }
+function fmtStamp(iso){ var d = new Date(iso); if(isNaN(d)) return ''; var p = function(v){ return (v < 10 ? '0' : '') + v; }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+
+/* ---------- comunicación con el Apps Script ---------- */
+function callApi(params){
+  if(!TASKS_URL) return Promise.reject(new Error('sin-url'));
+  var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+  return fetch(TASKS_URL + (TASKS_URL.indexOf('?') >= 0 ? '&' : '?') + q + '&t=' + Date.now()).then(function(r){ return r.json(); }).then(function(j){
+    if(!j || typeof j.tareasV !== 'number') throw new Error('El Apps Script publicado no es el de Tareas');
+    if(j.ok !== true) throw new Error(j.error || 'respuesta inválida');
+    return j;
+  });
+}
+function changed(){ setStatus(); try{ document.dispatchEvent(new Event('nucleo:data')); }catch(x){} }
+function sync(force){
+  if(!TASKS_URL){ setStatus(); return Promise.resolve(); }
+  if(SAVING > 0 && !force) return Promise.resolve();      // no pisar un cambio que se está guardando
+  return callApi({action:'list'}).then(function(j){
+    if(SAVING > 0 && !force) return;
+    TASKS = j.tareas || []; COMS = j.comentarios || []; LAST = new Date(); ERR = ''; changed();
+  }).catch(function(e){ ERR = String(e && e.message || e); setStatus(); });
+}
+function saveTask(patch, isNew){
+  var snap = JSON.stringify(TASKS), tmp = null, t = null, iso = new Date().toISOString();
+  SAVING++;
+  if(isNew){ tmp = {id:'tmp' + Date.now(), creada:iso, creadaPor:'', actualizada:iso, actualizadaPor:'', finalizada:''}; Object.keys(patch).forEach(function(k){ tmp[k] = patch[k]; }); TASKS.push(tmp); }
+  else{ t = find(patch.id); if(t){ Object.keys(patch).forEach(function(k){ t[k] = patch[k]; }); t.actualizada = iso; } }
+  changed();
+  return callApi({action:'save', data:JSON.stringify(patch)}).then(function(j){
+    var i = -1; TASKS.forEach(function(x, k){ if(x.id === (tmp ? tmp.id : patch.id)) i = k; });
+    if(i >= 0) TASKS[i] = j.tarea; else TASKS.push(j.tarea);
+    return j.tarea;
+  }).catch(function(e){
+    TASKS = JSON.parse(snap); toast('No se pudo guardar: ' + (e && e.message || e), true); throw e;
+  }).then(function(r){ SAVING--; changed(); return r; }, function(e){ SAVING--; changed(); throw e; });
+}
+function deleteTask(id){
+  var snap = JSON.stringify(TASKS); SAVING++;
+  TASKS = TASKS.filter(function(x){ return x.id !== id; }); changed();
+  return callApi({action:'delete', id:id}).then(function(){ SAVING--; changed(); }, function(e){ TASKS = JSON.parse(snap); SAVING--; changed(); toast('No se pudo eliminar: ' + (e && e.message || e), true); throw e; });
+}
+
+/* ---------- avisos y estado ---------- */
+var _tt = null;
+function toast(msg, err){
+  var d = document.getElementById('tk-toast');
+  if(!d){ d = document.createElement('div'); d.id = 'tk-toast'; document.body.appendChild(d); }
+  d.className = 'tk-toast' + (err ? ' err' : ''); d.textContent = msg; d.style.display = 'block';
+  clearTimeout(_tt); _tt = setTimeout(function(){ d.style.display = 'none'; }, err ? 6000 : 2600);
+}
+function setStatus(){
+  var s = document.getElementById('tk-status');
+  if(!s) return;
+  var txt = '', err = false;
+  if(!TASKS_URL) txt = 'Tareas: sin conectar';
+  else if(ERR){ txt = 'Tareas: sin conexión'; err = true; }
+  else if(LAST) txt = TASKS.length + ' tareas · ' + LAST.toLocaleTimeString('es-UY', {hour:'2-digit', minute:'2-digit'});
+  else txt = 'Tareas: conectando…';
+  s.textContent = txt; s.className = 'tk-st' + (err ? ' err' : ''); s.title = ERR || '';
+}
+
+/* ---------- ventana emergente (mismo diseño que el detalle del calendario) ---------- */
+var TK_OPEN = false;
+function popEl(){
+  var d = document.getElementById('tk-pop');
+  if(d) return d;
+  d = document.createElement('div'); d.id = 'tk-pop'; d.className = 'cal-pop'; d.style.display = 'none'; d.style.zIndex = 1050;
+  d.innerHTML = '<div class="cal-pop-box" role="dialog" aria-modal="true" aria-labelledby="tk-pop-cat"><div class="cal-pop-head" id="tk-pop-head"><span class="cal-pop-cat" id="tk-pop-cat"></span><button type="button" class="cal-pop-x" id="tk-pop-x" aria-label="Cerrar">×</button></div><div class="cal-pop-body" id="tk-pop-body"></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('mousedown', function(ev){ d._down = ev.target === d; });
+  d.addEventListener('click', function(ev){ if((ev.target === d && d._down) || (ev.target.closest && ev.target.closest('#tk-pop-x'))) closePop(); });
+  return d;
+}
+function showPop(title, bg, fg, html){
+  var d = popEl(), head = document.getElementById('tk-pop-head');
+  head.style.background = bg || '#eaf1fb'; head.style.color = fg || '#1f2d2d';
+  document.getElementById('tk-pop-cat').textContent = title;
+  document.getElementById('tk-pop-body').innerHTML = html;
+  document.getElementById('tk-pop-body').scrollTop = 0;
+  if(d.style.display === 'none') document.documentElement.classList.add('cal-pop-lock');
+  d.style.display = 'flex'; TK_OPEN = true;
+}
+function closePop(){
+  var d = document.getElementById('tk-pop'); if(!d || d.style.display === 'none') return;
+  d.style.display = 'none'; TK_OPEN = false;
+  var other = document.getElementById('cal-pop'); if(!other || other.style.display === 'none') document.documentElement.classList.remove('cal-pop-lock');
+}
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && TK_OPEN){ ev.stopPropagation(); closePop(); } }, true);
+
+/* ---------- aviso si todavía no está conectado ---------- */
+function ensureWho(cb){
+  if(!TASKS_URL){ showPop('Tareas', '#eaf1fb', '#1f2d2d', '<p class="tk-msg">Las tareas todavía no están conectadas.<br>Falta publicar el Apps Script de Tareas y pegar su dirección en Núcleo.</p><div class="tk-btns"><button type="button" class="cal-btn pri" id="tk-close">Entendido</button></div>'); return; }
+  cb();
+}
+
+/* ---------- responsables / involucrados: varias personas, nombres libres ---------- */
+function toArr(x){ return Array.isArray(x) ? x.slice() : (x ? String(x).split('|').filter(String) : []); }
+function cleanName(n){
+  n = String(n || '').replace(/[|\n\r]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if(!n) return '';
+  return n;
+}
+function addPerson(key, P, name){ name = cleanName(name); if(!name || P[key].indexOf(name) >= 0 || P[key].length >= 10) return false; P[key].push(name); return true; }
+function paintPpl(key, P, ph){
+  var box = document.getElementById('tk-p-' + key); if(!box) return;
+  var typed = box.querySelector('input') ? box.querySelector('input').value : '';
+  var chips = P[key].map(function(n, i){ return '<span class="tk-pc">' + esc(n) + '<button type="button" data-rm="' + i + '" aria-label="Quitar ' + esc(n) + '">×</button></span>'; }).join('');
+  box.innerHTML = (chips ? '<div class="tk-sel">' + chips + '</div>' : '') +
+    '<input type="text" maxlength="40" placeholder="' + esc(ph || '') + '" autocomplete="off" value="' + esc(typed) + '">';
+  box.onclick = function(ev){
+    var rm = ev.target.closest && ev.target.closest('[data-rm]');
+    if(rm){ P[key].splice(+rm.getAttribute('data-rm'), 1); paintPpl(key, P, ph); }
+  };
+  var inp = box.querySelector('input');
+  inp.onkeydown = function(ev){ if(ev.key === 'Enter' || ev.key === ','){ ev.preventDefault(); if(addTyped(key, P)) paintPpl(key, P, ph); } else if(ev.key === 'Backspace' && !inp.value && P[key].length){ P[key].pop(); paintPpl(key, P, ph); } };
+  inp.onchange = function(){ if(addTyped(key, P)) paintPpl(key, P, ph); };
+}
+function addTyped(key, P){
+  var box = document.getElementById('tk-p-' + key), inp = box && box.querySelector('input'); if(!inp) return false;
+  var vals = inp.value.split(','), added = false;
+  vals.forEach(function(x){ if(addPerson(key, P, x)) added = true; });
+  inp.value = ''; return added;
+}
+
+/* ---------- formulario de tarea (crear / editar) ---------- */
+function openForm(opts){
+  ensureWho(function(){
+    var t = opts.id ? find(opts.id) : null;
+    if(opts.id && !t){ toast('La tarea ya no existe', true); return; }
+    var C = api(), cats = C.cats();
+    var v = t || {titulo:'', descripcion:'', limite:opts.fecha || '', responsable:[], involucrados:[], categoria:'', prioridad:'MEDIA', estado:'PENDIENTE'};
+    var catKey = v.categoria ? C.fix(C.norm(v.categoria)) : '';
+    var oCats = '<option value="">Elegir categoría…</option>' + cats.map(function(c){ return '<option value="' + esc(c.k) + '"' + (c.k === catKey ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('');
+    var oPri = PRIOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.prioridad ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
+    var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
+    var P = {resp:toArr(v.responsable), inv:toArr(v.involucrados)};
+    var info = t ? 'Creada el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc(fmtStamp(t.actualizada)) : '') : '';
+    var done = t && t.estado === 'FINALIZADA';
+    var html = '<div class="tk-f">' +
+      '<label>Título<input type="text" id="tk-titulo" maxlength="140" placeholder="¿Qué hay que hacer?" value="' + esc(v.titulo) + '"></label>' +
+      '<label>Fecha límite<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
+      '<div class="tk-lab">Responsables<div class="tk-ppl" id="tk-p-resp"></div></div>' +
+      '<label>Categoría<select id="tk-cat">' + oCats + '</select></label>' +
+      '<details id="tk-more"' + (t ? ' open' : '') + '><summary>Más detalles</summary><div class="tk-f">' +
+        '<label>Descripción<textarea id="tk-desc" maxlength="2000" placeholder="Detalles, links, observaciones…">' + esc(v.descripcion) + '</textarea></label>' +
+        '<div class="tk-lab">Personas involucradas<div class="tk-ppl" id="tk-p-inv"></div></div>' +
+        '<div class="tk-row"><label>Prioridad<select id="tk-pri">' + oPri + '</select></label><label>Estado<select id="tk-est">' + oEst + '</select></label></div>' +
+      '</div></details>' +
+      (info ? '<div class="tk-info">' + info + '</div>' : '') +
+      '<div class="tk-err" id="tk-err"></div>' +
+      '<div class="tk-btns"><button type="button" class="cal-btn pri" id="tk-save">' + (t ? 'Guardar cambios' : 'Crear tarea') + '</button>' +
+        (t ? '<button type="button" class="cal-btn ok" id="tk-done">' + (done ? '↺ Reabrir' : '✓ Marcar como finalizada') + '</button>' : '') +
+        '<button type="button" class="cal-btn" id="tk-close">Cancelar</button>' +
+        (t ? '<button type="button" class="cal-btn del" id="tk-del">Eliminar</button>' : '') + '</div></div>';
+    function paint(){ var k = document.getElementById('tk-cat').value; var h = document.getElementById('tk-pop-head'); h.style.background = k ? C.color(k) : '#eaf1fb'; h.style.color = k ? C.fg(k) : '#1f2d2d'; }
+    showPop(t ? 'Tarea' : 'Nueva tarea', '#eaf1fb', '#1f2d2d', html);
+    paint();
+    var el = function(id){ return document.getElementById(id); };
+    el('tk-cat').onchange = paint;
+    paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)'); paintPpl('inv', P, 'Escribí un nombre y apretá Enter');
+    function collect(){
+      addTyped('resp', P); addTyped('inv', P);        // lo que quedó escrito sin confirmar también cuenta
+      return {titulo:el('tk-titulo').value.trim(), limite:el('tk-limite').value, responsable:P.resp.slice(), categoria:el('tk-cat').value,
+              descripcion:el('tk-desc').value, involucrados:P.inv.slice(), prioridad:el('tk-pri').value, estado:el('tk-est').value};
+    }
+    function fail(m){ el('tk-err').textContent = m; }
+    el('tk-save').onclick = function(){
+      var f = collect();
+      if(!f.titulo) return fail('Escribí un título para la tarea.');
+      if(!f.categoria) return fail('Elegí una categoría.');
+      if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast(f.limite ? 'Tarea creada' : 'Tarea creada (sin fecha límite: no aparece en el calendario)'); return; }
+      var patch = {id:t.id}, n = 0;
+      Object.keys(f).forEach(function(k){ var a = f[k], b = t[k]; if(k === 'involucrados' || k === 'responsable'){ a = toArr(a).join('|'); b = toArr(b).join('|'); } if(String(a || '') !== String(b || '')){ patch[k] = f[k]; n++; } });
+      if(!n){ closePop(); return; }
+      saveTask(patch, false).catch(function(){}); closePop(); toast('Cambios guardados');
+    };
+    if(t){
+      el('tk-done').onclick = function(){ saveTask({id:t.id, estado:done ? 'PENDIENTE' : 'FINALIZADA'}, false).catch(function(){}); closePop(); toast(done ? 'Tarea reabierta' : 'Tarea finalizada'); };
+      el('tk-del').onclick = function(){
+        var b = el('tk-del');
+        if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = '¿Seguro? Tocá de nuevo para eliminar'; return; }
+        deleteTask(t.id).catch(function(){}); closePop(); toast('Tarea eliminada');
+      };
+    }
+    try{ if(!t) el('tk-titulo').focus({preventScroll:true}); }catch(x){}
+  });
+}
+
+document.addEventListener('click', function(ev){
+  var tg = ev.target;
+  if(tg.closest && tg.closest('#tk-close')){ closePop(); return; }
+  var add = tg.closest && tg.closest('.cal-add');
+  if(add){ ev.preventDefault(); ev.stopPropagation(); openForm({fecha:serToIso(+add.getAttribute('data-d'))}); return; }
+  if(tg.closest && tg.closest('#tk-new')){ openForm({fecha:serToIso(api().today())}); return; }
+}, true);
+
+/* ---------- puente con el Calendario ---------- */
+window.TASK_BRIDGE = {
+  list: function(){ return TASKS; },
+  open: function(id){ openForm({id:id}); },
+  create: function(iso){ openForm({fecha:iso || ''}); },
+  toggle: function(id){ var t = find(id); if(!t) return; ensureWho(function(){ saveTask({id:id, estado:t.estado === 'FINALIZADA' ? 'PENDIENTE' : 'FINALIZADA'}, false).catch(function(){}); }); },
+  enabled: function(){ return !!TASKS_URL; },
+  estadoLabel: function(c){ return lab(ESTADOS, c); },
+  prioLabel: function(c){ return lab(PRIOS, c); },
+  respText: function(t){ var a = toArr(t.responsable); return a.length ? a.join(', ') : ''; },
+  sync: sync
+};
+
+/* ---------- botón y datos del equipo en la barra del calendario ---------- */
+function mount(){
+  var tb = document.querySelector('#section-cal .cal-toolbar'), sp = tb && tb.querySelector('.cal-spacer');
+  if(!tb || !sp) return false;
+  if(document.getElementById('tk-new')) return true;
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'tk-new'; b.className = 'cal-btn tk-new'; b.textContent = '+ Nueva tarea';
+  sp.parentNode.insertBefore(b, sp);
+  var s = document.createElement('span'); s.id = 'tk-status'; s.className = 'tk-st';
+  sp.parentNode.insertBefore(s, sp.nextSibling);
+  setStatus(); return true;
+}
+if(!mount()) document.addEventListener('DOMContentLoaded', mount);
+setTimeout(mount, 400);
+setTimeout(function(){ sync(true); }, 700);
+setInterval(function(){ var sec = document.getElementById('section-cal'); if(document.visibilityState === 'visible' && sec && sec.style.display !== 'none') sync(); }, 30000);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') sync(); });
+})();
+</script>
+<!-- TAREAS:END -->
+
 <!-- MKT:START --><script>
 /* ===== MKT — mismo sistema que Logística: parseCSV, renderSection, okBtnHtml/pendBtnHtml,
    filtros, pendientes de ayer, sync cada 30s y recarga cada 5 min. Todo se reutiliza sin modificarlo.
