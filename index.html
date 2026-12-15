@@ -1072,7 +1072,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 AS</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 AT</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4611,12 +4611,10 @@ function buildTaskLayer(){
   var today = todaySer();
   (B.list() || []).forEach(function(t){
     var m = String(t.limite || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return;
-    var s = ser(+m[1], +m[2] - 1, +m[3]), c = fixCat(norm(t.categoria)), done = t.estado === 'FINALIZADA', late = !done && s < today;
-    var rt = B.respText(t), bits = [rt || 'Sin responsable'];
-    if(t.prioridad === 'ALTA' || t.prioridad === 'URGENTE') bits.push('Prioridad ' + B.prioLabel(t.prioridad).toLowerCase());
-    if(late) bits.push('⚠ Vencida');
-    out.push({key:'task:' + t.id, task:true, taskId:t.id, layer:'task', fields:[], need:'', s:s, e:s, name:t.titulo, cat:c, cats:[c], catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (LABELS[c] || c),
-      accent:catColor(c), est:B.estadoLabel(t.estado), kind:'ok', desc:'', lugar:'', resp:rt, hora:'', done:done, por:'', canOk:true, cardDesc:bits.join(' · ')});
+    var s = ser(+m[1], +m[2] - 1, +m[3]), c = fixCat(norm(t.categoria)), cancel = t.estado === 'CANCELADO';
+    var rt = B.respText(t), bits = [t.titulo, rt || 'Sin responsable'];
+    out.push({key:'task:' + t.id, task:true, taskId:t.id, layer:'task', fields:[], need:'', s:s, e:s, name:t.evento || t.titulo, cat:c, cats:[c], catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (LABELS[c] || c),
+      accent:catColor(c), est:B.estadoLabel(t.estado), kind:'ok', desc:'', lugar:'', resp:rt, hora:'', done:cancel, por:'', canOk:false, cardDesc:bits.join(' · ')});
   });
   return out;
 }
@@ -4914,7 +4912,7 @@ setInterval(calFetch, 5 * 60 * 1000);
    TASKS_URL = dirección (…/exec) del Apps Script "Núcleo Tareas" publicado como Web App.
    Mientras esté vacía, el calendario funciona igual que siempre y las tareas avisan que falta conectarlas. */
 var TASKS_URL = 'https://script.google.com/macros/s/AKfycbzyUrOSh1nYCL3tqw8X7SibyDhoWQrMjDiODluhOZwVwscLsRUZZT3Gdm9aL2uo_lDT/exec';
-var ESTADOS = [['PENDIENTE','Pendiente'],['EN PROCESO','En proceso'],['EN REVISION','En revisión'],['FINALIZADA','Finalizada']];
+var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCELADO','Cancelado']];
 var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgente']];
 
 var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0;
@@ -4981,7 +4979,7 @@ function setStatus(){
   var txt = '', err = false;
   if(!TASKS_URL) txt = 'Tareas: sin conectar';
   else if(ERR){ txt = 'Tareas: sin conexión'; err = true; }
-  else if(LAST) txt = TASKS.length + ' tareas · ' + LAST.toLocaleTimeString('es-UY', {hour:'2-digit', minute:'2-digit'});
+  else if(LAST) txt = TASKS.length + (TASKS.length === 1 ? ' tarea' : ' tareas') + ' · ' + LAST.toLocaleTimeString('es-UY', {hour:'2-digit', minute:'2-digit'});
   else txt = 'Tareas: conectando…';
   s.textContent = txt; s.className = 'tk-st' + (err ? ' err' : ''); s.title = ERR || '';
 }
@@ -5055,28 +5053,22 @@ function openForm(opts){
     var t = opts.id ? find(opts.id) : null;
     if(opts.id && !t){ toast('La tarea ya no existe', true); return; }
     var C = api(), cats = C.cats();
-    var v = t || {titulo:'', descripcion:'', limite:opts.fecha || '', responsable:[], involucrados:[], categoria:'', prioridad:'MEDIA', estado:'PENDIENTE'};
+    var v = t || {evento:'', titulo:'', limite:opts.fecha || '', responsable:[], categoria:'', estado:'A CONFIRMAR'};
     var catKey = v.categoria ? C.fix(C.norm(v.categoria)) : '';
     var oCats = '<option value="">Elegir categoría…</option>' + cats.map(function(c){ return '<option value="' + esc(c.k) + '"' + (c.k === catKey ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('');
-    var oPri = PRIOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.prioridad ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
     var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
-    var P = {resp:toArr(v.responsable), inv:toArr(v.involucrados)};
+    var P = {resp:toArr(v.responsable)};
     var info = t ? 'Creada el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc(fmtStamp(t.actualizada)) : '') : '';
-    var done = t && t.estado === 'FINALIZADA';
     var html = '<div class="tk-f">' +
-      '<label>Título<input type="text" id="tk-titulo" maxlength="140" placeholder="¿Qué hay que hacer?" value="' + esc(v.titulo) + '"></label>' +
-      '<label>Fecha límite<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
-      '<div class="tk-lab">Responsables<div class="tk-ppl" id="tk-p-resp"></div></div>' +
+      '<label>Fecha (día / mes / año)<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
+      '<label>Nombre del evento<input type="text" id="tk-evento" maxlength="140" placeholder="Ej: Taller de cerámica" value="' + esc(v.evento) + '"></label>' +
+      '<label>Tarea<input type="text" id="tk-titulo" maxlength="140" placeholder="¿Qué hay que hacer?" value="' + esc(v.titulo) + '"></label>' +
       '<label>Categoría<select id="tk-cat">' + oCats + '</select></label>' +
-      '<details id="tk-more"' + (t ? ' open' : '') + '><summary>Más detalles</summary><div class="tk-f">' +
-        '<label>Descripción<textarea id="tk-desc" maxlength="2000" placeholder="Detalles, links, observaciones…">' + esc(v.descripcion) + '</textarea></label>' +
-        '<div class="tk-lab">Personas involucradas<div class="tk-ppl" id="tk-p-inv"></div></div>' +
-        '<div class="tk-row"><label>Prioridad<select id="tk-pri">' + oPri + '</select></label><label>Estado<select id="tk-est">' + oEst + '</select></label></div>' +
-      '</div></details>' +
+      '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
+      '<label>Estado<select id="tk-est">' + oEst + '</select></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
       '<div class="tk-btns"><button type="button" class="cal-btn pri" id="tk-save">' + (t ? 'Guardar cambios' : 'Crear tarea') + '</button>' +
-        (t ? '<button type="button" class="cal-btn ok" id="tk-done">' + (done ? '↺ Reabrir' : '✓ Marcar como finalizada') + '</button>' : '') +
         '<button type="button" class="cal-btn" id="tk-close">Cancelar</button>' +
         (t ? '<button type="button" class="cal-btn del" id="tk-del">Eliminar</button>' : '') + '</div></div>';
     function paint(){ var k = document.getElementById('tk-cat').value; var h = document.getElementById('tk-pop-head'); h.style.background = k ? C.color(k) : '#eaf1fb'; h.style.color = k ? C.fg(k) : '#1f2d2d'; }
@@ -5084,32 +5076,33 @@ function openForm(opts){
     paint();
     var el = function(id){ return document.getElementById(id); };
     el('tk-cat').onchange = paint;
-    paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)'); paintPpl('inv', P, 'Escribí un nombre y apretá Enter');
+    paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)');
     function collect(){
-      addTyped('resp', P); addTyped('inv', P);        // lo que quedó escrito sin confirmar también cuenta
-      return {titulo:el('tk-titulo').value.trim(), limite:el('tk-limite').value, responsable:P.resp.slice(), categoria:el('tk-cat').value,
-              descripcion:el('tk-desc').value, involucrados:P.inv.slice(), prioridad:el('tk-pri').value, estado:el('tk-est').value};
+      addTyped('resp', P);        // lo que quedó escrito sin confirmar también cuenta
+      return {limite:el('tk-limite').value, evento:el('tk-evento').value.trim(), titulo:el('tk-titulo').value.trim(), categoria:el('tk-cat').value,
+              responsable:P.resp.slice(), estado:el('tk-est').value};
     }
     function fail(m){ el('tk-err').textContent = m; }
     el('tk-save').onclick = function(){
       var f = collect();
-      if(!f.titulo) return fail('Escribí un título para la tarea.');
+      if(!f.limite) return fail('Elegí la fecha.');
+      if(!f.evento) return fail('Escribí el nombre del evento.');
+      if(!f.titulo) return fail('Escribí la tarea.');
       if(!f.categoria) return fail('Elegí una categoría.');
-      if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast(f.limite ? 'Tarea creada' : 'Tarea creada (sin fecha límite: no aparece en el calendario)'); return; }
+      if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast('Tarea creada'); return; }
       var patch = {id:t.id}, n = 0;
-      Object.keys(f).forEach(function(k){ var a = f[k], b = t[k]; if(k === 'involucrados' || k === 'responsable'){ a = toArr(a).join('|'); b = toArr(b).join('|'); } if(String(a || '') !== String(b || '')){ patch[k] = f[k]; n++; } });
+      Object.keys(f).forEach(function(k){ var a = f[k], b = t[k]; if(k === 'responsable'){ a = toArr(a).join('|'); b = toArr(b).join('|'); } if(String(a || '') !== String(b || '')){ patch[k] = f[k]; n++; } });
       if(!n){ closePop(); return; }
       saveTask(patch, false).catch(function(){}); closePop(); toast('Cambios guardados');
     };
     if(t){
-      el('tk-done').onclick = function(){ saveTask({id:t.id, estado:done ? 'PENDIENTE' : 'FINALIZADA'}, false).catch(function(){}); closePop(); toast(done ? 'Tarea reabierta' : 'Tarea finalizada'); };
       el('tk-del').onclick = function(){
         var b = el('tk-del');
         if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent = '¿Seguro? Tocá de nuevo para eliminar'; return; }
         deleteTask(t.id).catch(function(){}); closePop(); toast('Tarea eliminada');
       };
     }
-    try{ if(!t) el('tk-titulo').focus({preventScroll:true}); }catch(x){}
+    try{ if(!t) el('tk-evento').focus({preventScroll:true}); }catch(x){}
   });
 }
 
@@ -5126,7 +5119,7 @@ window.TASK_BRIDGE = {
   list: function(){ return TASKS; },
   open: function(id){ openForm({id:id}); },
   create: function(iso){ openForm({fecha:iso || ''}); },
-  toggle: function(id){ var t = find(id); if(!t) return; ensureWho(function(){ saveTask({id:id, estado:t.estado === 'FINALIZADA' ? 'PENDIENTE' : 'FINALIZADA'}, false).catch(function(){}); }); },
+  toggle: function(id){ },
   enabled: function(){ return !!TASKS_URL; },
   estadoLabel: function(c){ return lab(ESTADOS, c); },
   prioLabel: function(c){ return lab(PRIOS, c); },
