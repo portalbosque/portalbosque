@@ -1072,7 +1072,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 AT</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 15-12 AU</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4330,16 +4330,16 @@ var DEFAULT_COLORS = {'EVENTO':['#c5e0f4','#2254a3'],'WORKSHOP':['#553682','#e2d
   /* colores definidos en la hoja de referencia (tomados de las manchas de la foto) — no modificar */
   'CICLOS':['#353231','#ffffff'],'SEMILLERO':['#c69d13','#1b1b1b'],'MINI APRENDER JUGANDO':['#618929','#ffffff'],'APRENDER JUGANDO':['#18624a','#ffffff'],
   'TRIBUS':['#30a6bf','#1b1b1b'],'ADULTOS TALLERES':['#19295c','#ffffff'],'EVENTOS':['#353058','#ffffff'],'EXPERIENCIA PORTAL':['#bf537e','#ffffff'],
-  'COFRE':['#c56822','#1b1b1b'],'QUINCHO':['#a72a3f','#ffffff'],'TIERRA':['#4c3437','#ffffff'],
+  'COFRE':['#c56822','#1b1b1b'],'QUINCHO':['#a72a3f','#ffffff'],'TIERRA':['#4c3437','#ffffff'],'LICENCIA':['#8a6fc4','#ffffff'],
   /* secciones que se suman: color propio, distinto de toda la paleta de la hoja */
   'MKT & COMUNICACION':['#5f6c7b','#ffffff'],'PRODUCCION AGENDA':['#d6cdbb','#2c2a24']};
-var FIXED = {'CICLOS':1,'SEMILLERO':1,'MINI APRENDER JUGANDO':1,'APRENDER JUGANDO':1,'TRIBUS':1,'ADULTOS TALLERES':1,'EVENTOS':1,'EXPERIENCIA PORTAL':1,'COFRE':1,'QUINCHO':1,'TIERRA':1,'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1};   // la pestaña CATEGORIAS no pisa estos colores
+var FIXED = {'CICLOS':1,'SEMILLERO':1,'MINI APRENDER JUGANDO':1,'APRENDER JUGANDO':1,'TRIBUS':1,'ADULTOS TALLERES':1,'EVENTOS':1,'EXPERIENCIA PORTAL':1,'COFRE':1,'QUINCHO':1,'TIERRA':1,'LICENCIA':1,'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1};   // la pestaña CATEGORIAS no pisa estos colores
 var LABELS = {'CAPACITACION':'CAPACITACIÓN','MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION AGENDA':'PRODUCCIÓN AGENDA'};
 var PAG_CAT = 'PRODUCCION AGENDA';
 var LAYER_CATS = {'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1};   // secciones que se suman al calendario solo si se eligen en el filtro
 // Categorías que SIEMPRE muestran su filtro (aunque no tengan eventos). Si agregás una categoría nueva al desplegable
 // del Sheet, sumala acá o en una pestaña "CATEGORIAS" (columnas CATEGORIA | COLOR) y aparece sola.
-var BASE_CATEGORIES = ['CICLOS','SEMILLERO','MINI APRENDER JUGANDO','APRENDER JUGANDO','TRIBUS','ADULTOS TALLERES','EVENTOS','EXPERIENCIA PORTAL','COFRE','QUINCHO','TIERRA'];   // orden de la hoja de referencia
+var BASE_CATEGORIES = ['CICLOS','SEMILLERO','MINI APRENDER JUGANDO','APRENDER JUGANDO','TRIBUS','ADULTOS TALLERES','EVENTOS','EXPERIENCIA PORTAL','COFRE','QUINCHO','TIERRA','LICENCIA'];   // orden de la hoja de referencia (+ LICENCIA)
 var LAYER_LIST = ['MKT & COMUNICACION','PRODUCCION AGENDA'];   // siempre al final
 var PALETTE = ['#b6d7a8','#f9cb9c','#ea9999','#a2c4c9','#b4a7d6','#d9d2e9','#fce5cd','#c9daf8'];
 var DAY = 86400000;
@@ -4614,7 +4614,7 @@ function buildTaskLayer(){
     var s = ser(+m[1], +m[2] - 1, +m[3]), c = fixCat(norm(t.categoria)), cancel = t.estado === 'CANCELADO';
     var rt = B.respText(t), bits = [t.titulo, rt || 'Sin responsable'];
     out.push({key:'task:' + t.id, task:true, taskId:t.id, layer:'task', fields:[], need:'', s:s, e:s, name:t.evento || t.titulo, cat:c, cats:[c], catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (LABELS[c] || c),
-      accent:catColor(c), est:B.estadoLabel(t.estado), kind:'ok', desc:'', lugar:'', resp:rt, hora:'', done:cancel, por:'', canOk:false, cardDesc:bits.join(' · ')});
+      accent:catColor(c), est:'', estCode:t.estado, estTxt:B.estadoLabel(t.estado), kind:'ok', desc:'', lugar:'', resp:rt, hora:'', done:cancel, por:'', canOk:false, cardDesc:bits.join(' · ')});
   });
   return out;
 }
@@ -4630,6 +4630,7 @@ function cardHtml(e, multi){      // mismo diseño que Producción Agenda: categ
   var ok = '';
   if(e.canOk) ok = '<div><button type="button" class="cal-ok' + (e.done ? ' done' : '') + '" data-ok="' + esc(e.key) + '"' + (e.done ? ' title="Tocá para volver a dejarla pendiente"' : '') + '>' + (e.done ? '✓ Completado · deshacer' : 'Completar') + '</button></div>';
   return '<div class="cal-card-top">' + esc(e.topLabel) + tagHtml(e) + '</div><div class="cal-card-t">' + esc(e.name) + '</div>' +
+    (e.task && e.estCode ? '<div><span class="tk-pill tk-pill-' + e.estCode.replace(/ /g, '-') + '">' + esc(e.estTxt) + '</span></div>' : '') +
     (e.cardDesc ? '<small class="cal-card-d">' + esc(e.cardDesc) + '</small>' : '') + (multi || '') +
     (e.done && e.por ? '<div class="cal-card-por">✓ Completó: ' + esc(e.por) + '</div>' : '') + ok;
 }
@@ -4904,6 +4905,12 @@ setInterval(calFetch, 5 * 60 * 1000);
   .tk-msg{font-size:14.5px;line-height:1.5;color:#1f2d2d}
   .tk-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1100;background:#1f2d2d;color:#fff;font-size:13px;font-weight:600;padding:.6rem 1rem;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:min(92vw,460px)}
   .tk-toast.err{background:#b3261e}
+  /* color del estado: CONFIRMADO verde · A CONFIRMAR celeste · CANCELADO rojo */
+  .tk-pill{display:inline-block;margin:3px 0 1px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:2px 10px;border:1.5px solid transparent}
+  .tk-pill-CONFIRMADO,.tk-f select.tk-est-CONFIRMADO{background:#2d7a4a;border-color:#2d7a4a;color:#fff}
+  .tk-pill-A-CONFIRMAR,.tk-f select.tk-est-A-CONFIRMAR{background:#bfe3f5;border-color:#7fc1e3;color:#124a68}
+  .tk-pill-CANCELADO,.tk-f select.tk-est-CANCELADO{background:#c0392b;border-color:#c0392b;color:#fff}
+  .tk-f select.tk-estsel{font-weight:700}
 </style>
 <script>
 (function(){
@@ -5061,11 +5068,11 @@ function openForm(opts){
     var info = t ? 'Creada el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc(fmtStamp(t.actualizada)) : '') : '';
     var html = '<div class="tk-f">' +
       '<label>Fecha (día / mes / año)<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
-      '<label>Nombre del evento<input type="text" id="tk-evento" maxlength="140" placeholder="Ej: Taller de cerámica" value="' + esc(v.evento) + '"></label>' +
-      '<label>Tarea<input type="text" id="tk-titulo" maxlength="140" placeholder="¿Qué hay que hacer?" value="' + esc(v.titulo) + '"></label>' +
+      '<label>Nombre del evento<input type="text" id="tk-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(v.evento) + '"></label>' +
+      '<label>Tarea<input type="text" id="tk-titulo" maxlength="140" placeholder="Ej: Es en el PEZ con escenario 360 y posible show de danza previo." value="' + esc(v.titulo) + '"></label>' +
       '<label>Categoría<select id="tk-cat">' + oCats + '</select></label>' +
       '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
-      '<label>Estado<select id="tk-est">' + oEst + '</select></label>' +
+      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '">' + oEst + '</select></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
       '<div class="tk-btns"><button type="button" class="cal-btn pri" id="tk-save">' + (t ? 'Guardar cambios' : 'Crear tarea') + '</button>' +
@@ -5076,6 +5083,7 @@ function openForm(opts){
     paint();
     var el = function(id){ return document.getElementById(id); };
     el('tk-cat').onchange = paint;
+    el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
     paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)');
     function collect(){
       addTyped('resp', P);        // lo que quedó escrito sin confirmar también cuenta
