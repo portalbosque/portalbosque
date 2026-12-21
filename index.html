@@ -422,10 +422,12 @@ html.cal-pop-lock body{overflow:hidden}
   .cal-pills{gap:.3rem;margin-bottom:0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:.4rem;align-items:center;scrollbar-width:none}
   .cal-pills::-webkit-scrollbar{display:none}
   .cal-pills .cal-pill,.cal-pills .cal-row-lab{flex:0 0 auto}
-  .cal-areas{margin:.4rem 0 .3rem;padding:.4rem .5rem;gap:.4rem;flex-wrap:nowrap}
+  .cal-areas{margin:.4rem 0 .3rem;padding:.4rem .5rem;gap:.3rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .cal-areas::-webkit-scrollbar{display:none}
+  .cal-areas .cal-pill{flex:0 0 auto}
   .cal-areas .cal-row-lab{display:none}
   .cal-area-sel{min-width:0;flex:1 1 auto;font-size:11.5px}
-  .cal-area-new{flex:0 0 auto;white-space:nowrap}
+  .cal-area-new{flex:0 0 auto;white-space:nowrap;position:sticky;right:0;box-shadow:-8px 0 8px -4px #f1f6fc}
   .cal-pill{white-space:nowrap;font-size:11px;padding:.2rem .6rem}
   .cal-wrap{padding:.7rem .7rem 1.2rem}
   .cal-dow,.cal-grid{display:none}
@@ -1046,7 +1048,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BG</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BH</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4646,9 +4648,10 @@ function render(){
       var sp = '', ic = '<i style="background:' + catColor(c.k) + '"></i>';      // CICLOS usa el mismo estilo que los demás botones
       return '<button class="cal-pill' + sp + (FILTERS.indexOf(c.k) >= 0 ? ' on' : '') + '" data-cat="' + esc(c.k) + '" aria-pressed="' + (FILTERS.indexOf(c.k) >= 0) + '">' + ic + esc(c.label || c.k) + '</button>'; }).join('') +
     '<button type="button" class="cal-pill cal-pill-add" id="tk-new" title="Crear una fecha asociada a un proyecto">+ Fecha de proyecto</button>';
-  el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span><select class="cal-area-sel' + (AREA ? ' on' : '') + '" id="cal-area-sel" aria-label="Seleccionar área"><option value="">Seleccionar área</option>' +
-    AREAS.map(function(k){ return '<option value="' + esc(k) + '"' + (AREA === k ? ' selected' : '') + '>' + esc(LABELS[k] || k) + '</option>'; }).join('') +
-    '<option value="__all"' + (AREA === '__all' ? ' selected' : '') + '>Ver todas las áreas</option><option value="__none"' + (AREA === '__none' ? ' selected' : '') + '>Áreas vacías</option></select>' +
+  el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span>' +
+    AREAS.map(function(k){ return '<button type="button" class="cal-pill' + (AREA === k ? ' on' : '') + '" data-area="' + esc(k) + '" aria-pressed="' + (AREA === k) + '"><i style="background:' + catColor(k) + '"></i>' + esc(LABELS[k] || k) + '</button>'; }).join('') +
+    '<button type="button" class="cal-pill cal-pill-view' + (AREA === '__all' ? ' on' : '') + '" data-area="__all" aria-pressed="' + (AREA === '__all') + '">Áreas todas</button>' +
+    '<button type="button" class="cal-pill cal-pill-view' + (AREA === '__none' ? ' on' : '') + '" data-area="__none" aria-pressed="' + (AREA === '__none') + '" title="Calendario sin tareas de áreas (solo es un filtro visual: no borra nada)">Áreas vacías</button>' +
     (AREA && AREA !== '__all' && AREA !== '__none' ? '<button type="button" class="cal-btn cal-area-new" id="cal-area-new">+ Nueva tarea</button>' : '');
   el('cal-legend').innerHTML = cats.concat(AREAS.map(function(k){ return {k:k, label:LABELS[k] || k}; }).filter(function(c){ return c.k !== 'AGENDA'; }).concat([{k:'PRODUCCION AGENDA', label:'PRODUCCIÓN AGENDA'}])).map(function(c){ return '<span><i style="background:' + catColor(c.k) + '"></i>' + esc(c.label || c.k) + '</span>'; }).join('') +
     '<span><i style="background:#fff;border-style:dashed"></i>A confirmar</span><span><i style="background:repeating-linear-gradient(135deg,#ddd 0 3px,#fff 3px 6px)"></i>Cancelado</span>';
@@ -4812,9 +4815,10 @@ document.addEventListener('click', function(ev){
   else{ PMODE = 'all'; var i = FILTERS.indexOf(k); if(i >= 0) FILTERS.splice(i, 1); else FILTERS.push(k); }   // cada clic suma o quita un proyecto
   render();
 });
-document.addEventListener('change', function(ev){
-  var sel = ev.target.closest && ev.target.closest('#cal-area-sel'); if(!sel) return;
-  AREA = sel.value || ''; render();
+document.addEventListener('click', function(ev){
+  var ab = ev.target.closest && ev.target.closest('#cal-areas .cal-pill[data-area]'); if(!ab) return;
+  var k = ab.getAttribute('data-area'); AREA = AREA === k ? '' : k;      // tocar de nuevo el área activa la desactiva
+  render();
 });
 
 var baseShow = window.showSection;
@@ -4930,8 +4934,10 @@ var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCE
 var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgente']];
 
 var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0;
-function getWho(){ try{ return localStorage.getItem('nucleo_who') || ''; }catch(x){ return ''; } }
-function setWho(v){ try{ localStorage.setItem('nucleo_who', v); }catch(x){} }
+var CUR_WHO = '';      // el nombre NO se recuerda: cada formulario arranca vacío (solo se usa en esta sesión para el historial de cambios rápidos)
+try{ localStorage.removeItem('nucleo_who'); }catch(x){}      // borra el nombre que versiones anteriores guardaban en el navegador
+function getWho(){ return CUR_WHO; }
+function setWho(v){ CUR_WHO = v; }
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function lab(list, code){ for(var i = 0; i < list.length; i++) if(list[i][0] === code) return list[i][1]; return code || ''; }
@@ -5088,7 +5094,7 @@ function openForm(opts){
     var t = opts.id ? find(opts.id) : null;
     if(opts.id && !t){ toast('La tarea ya no existe', true); return; }
     var C = api(), cats = C.cats();
-    var v = t || {evento:'', titulo:'', limite:opts.fecha || '', cierre:'', responsable:[], categoria:'', estado:'A CONFIRMAR'}, w0 = getWho();
+    var v = t || {evento:'', titulo:'', limite:opts.fecha || '', cierre:'', responsable:[], categoria:'', estado:'A CONFIRMAR'}, w0 = '';
     var SEL = String(v.categoria || '').split(/\s*[,;|]\s*/).map(function(x){ return C.fix(C.norm(x)); }).filter(Boolean);
     var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
     var P = {resp:toArr(v.responsable)};
@@ -5198,7 +5204,7 @@ function openAreaForm(opts){
     var v = t || {evento:'', titulo:'', descripcion:'', limite:opts.fecha || '', cierre:'', responsable:[], categoria:'', estado:'A CONFIRMAR'};
     var SEL = String(v.categoria || '').split(/\s*[,;|]\s*/).map(function(x){ return C.fix(C.norm(x)); }).filter(Boolean);
     var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
-    var P = {resp:toArr(v.responsable)}, w0 = getWho();
+    var P = {resp:toArr(v.responsable)}, w0 = '';
     var info = t ? 'Creada por <b>' + esc(t.creadaPor || 'sin registrar') + '</b> el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc((t.actualizadaPor ? t.actualizadaPor + ' · ' : '') + fmtStamp(t.actualizada)) : '') : '';
     var html = '<div class="tk-f">' +
       '<label>Fecha<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
@@ -5939,7 +5945,7 @@ function openForm(opts){
     '<div class="tk-links" id="mf-links"></div>' +
     '<label>Notas<textarea id="mf-notas" maxlength="1000">' + esc(orig.notas) + '</textarea></label>' +
     (r ? (fieldOf(r, 'CREADA POR') ? '<div class="tk-info">Creada por <b>' + esc(fieldOf(r, 'CREADA POR')) + '</b></div>' : '')
-       : '<label>Creada por<input type="text" id="mf-who" maxlength="60" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc((function(){ try{ return localStorage.getItem('nucleo_who') || ''; }catch(x){ return ''; } })()) + '"></label>') +
+       : '<label>Creada por<input type="text" id="mf-who" maxlength="60" autocomplete="off" placeholder="Escribí tu nombre" value=""></label>') +
     (r && r.completado ? '<div class="mf-por">✓ Completada' + (r.completadoPor ? ' por ' + esc(r.completadoPor) : '') + ' (esto no cambia al editar)</div>'
       : '<div class="tk-info">Quién completa: al tocar <b>Completar</b> se elige la persona (' + esc((typeof MKT_QUIENES !== 'undefined' ? MKT_QUIENES : []).join(', ')) + ') y queda registrada como “✓ Completó: …”.</div>') +
     '<div class="tk-err" id="mf-err"></div>' +
@@ -5984,7 +5990,6 @@ function openForm(opts){
     if(!f.fecha && !f.dia) return fail('Elegí una fecha (o el día de la semana si es una tarea semanal).');
     if(!f.necesidad) return fail('Escribí el título.');
     if(!r && !who) return fail('Escribí quién carga la tarea.');
-    if(who){ try{ localStorage.setItem('nucleo_who', who); }catch(x){} }
     var params, data;
     if(!r){
       data = {fecha:f.fecha, proyecto:f.proyecto, resp:f.resp, horario:f.horario, espacio:f.espacio, necesidad:f.necesidad, info:f.info, notas:f.notas, creadaPor:who};
