@@ -1046,7 +1046,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BJ</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BK</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -5169,7 +5169,8 @@ function urlsIn(text){
   return out;
 }
 function linksHtml(text){ return urlsIn(text).map(function(u){ return '<a href="' + esc(/^www\./i.test(u) ? 'https://' + u : u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>'; }).join(''); }
-window.pbLinkify = linkify; window.pbLinks = linksHtml;      // lo usan también los detalles de MKT y del calendario
+window.pbLinkify = linkify; window.pbLinks = linksHtml;
+window.pbPeople = {paint:function(P, ph){ paintPpl('resp', P, ph); }, add:function(P){ return addTyped('resp', P); }};      // Responsable: escribir + Enter (lo usa también MKT)      // lo usan también los detalles de MKT y del calendario
 var AREA_LABEL = {'MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION':'PRODUCCIÓN','GASTRONOMIA':'GASTRONOMÍA','AGENDA':'AGENDA'};
 /* ---------- detalle de una tarea de área (con links) ---------- */
 function openAreaView(id){
@@ -5933,7 +5934,7 @@ function openForm(opts){
     '<div class="tk-lab">Seleccionar proyecto (podés elegir más de uno)<div class="tk-dd"><button type="button" class="tk-dd-btn" id="mf-dd-btn" aria-expanded="false"><span id="mf-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="tk-dd-panel" id="mf-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '"><i style="background:' + C.color(c.k) + '"></i>' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>' +
     '<label>Título<input type="text" id="mf-nec" maxlength="300" placeholder="Ej: TLM - JAM" value="' + esc(orig.necesidad) + '"></label>' +
-    '<label>Responsable<input type="text" id="mf-resp" maxlength="120" placeholder="Ej: Nico (si son varios: Pili, Nico)" value="' + esc(orig.resp) + '"></label>' +
+    '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
     '<div class="tk-row"><label>Horario<input type="text" id="mf-hor" maxlength="60" placeholder="Ej: 10 a 12" value="' + esc(orig.horario) + '"></label>' +
     '<label>Espacio<select id="mf-esp">' + oEsp + '</select></label></div>' +
     '<label id="mf-esp2-box" style="display:none">Otro canal<input type="text" id="mf-esp2" maxlength="120" placeholder="Escribí el canal"></label>' +
@@ -5955,6 +5956,8 @@ function openForm(opts){
     $('mf-dia-auto').style.display = f ? '' : 'none'; $('mf-dia-box').style.display = f ? 'none' : '';
     $('mf-dia-auto').innerHTML = f ? 'Día: <b>' + esc(diaDe(f)) + '</b>. Para una tarea semanal, dejá la fecha vacía.' : '';
   }
+  var PP = {resp:String(orig.resp || '').split(/\s*,\s*/).filter(Boolean)};
+  if(window.pbPeople) window.pbPeople.paint(PP, 'Escribí un nombre y apretá Enter (podés poner varios)');
   paintDia(); $('mf-fecha').onchange = paintDia; $('mf-fecha').oninput = paintDia;
   function paintDd(){
     Array.prototype.forEach.call(document.querySelectorAll('#mf-dd-panel .tk-dd-it'), function(b){ b.classList.toggle('on', SEL.indexOf(b.getAttribute('data-k')) >= 0); });
@@ -5980,7 +5983,9 @@ function openForm(opts){
   $('mf-save').onclick = function(){
     if(BUSY) return;
     var esp = $('mf-esp').value === '__otro' ? $('mf-esp2').value.trim() : $('mf-esp').value;
-    var f = {fecha:$('mf-fecha').value, dia:$('mf-dia').value, proyecto:SEL.join(', '), resp:$('mf-resp').value.trim(), horario:$('mf-hor').value.trim(), espacio:esp,
+    if(window.pbPeople) window.pbPeople.add(PP);      // lo que quedó escrito sin Enter también cuenta
+    var respTxt = PP.resp.join(', ');
+    var f = {fecha:$('mf-fecha').value, dia:$('mf-dia').value, proyecto:SEL.join(', '), resp:respTxt, horario:$('mf-hor').value.trim(), espacio:esp,
              necesidad:$('mf-nec').value.trim(), info:$('mf-info').value.trim(), notas:$('mf-notas').value.trim()};
     var who = $('mf-who') ? $('mf-who').value.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
     if(!f.fecha && !f.dia) return fail('Elegí una fecha (o el día de la semana si es una tarea semanal).');
@@ -5995,7 +6000,7 @@ function openForm(opts){
       data = {};
       if(f.fecha !== orig.fecha){ data.fecha = f.fecha; if(!f.fecha) data.dia = f.dia; }
       else if(!f.fecha && f.dia !== orig.dia) data.dia = f.dia;
-      ['proyecto','resp','horario','espacio','necesidad','info','notas'].forEach(function(k){ if(f[k] !== String(orig[k]).trim()) data[k] = f[k]; });
+      ['proyecto','resp','horario','espacio','necesidad','info','notas'].forEach(function(k){ var a = f[k], b = String(orig[k]).trim(); if(k === 'resp'){ a = PP.resp.join(','); b = String(orig.resp || '').split(/\s*,\s*/).filter(Boolean).join(','); } if(a !== b) data[k] = f[k]; });
       if(!Object.keys(data).length){ closePop(); return; }
       params = {action:'update', row:sheetRow, n:nrm(orig.necesidad).toLowerCase().slice(0, 25), data:JSON.stringify(data)};
     }
