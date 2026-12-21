@@ -337,6 +337,8 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-area-sel{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cal-title);border:1.5px solid var(--cal-line);border-radius:8px;background:#fff;padding:.42rem .6rem;min-width:210px;cursor:pointer}
 .cal-area-sel.on{background:var(--cal-title);border-color:var(--cal-title);color:#fff}
 .cal-area-new{background:var(--cal-accent)!important;border-color:var(--cal-accent)!important;color:#fff!important}
+.cal-pill.cal-pill-add{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:11.5px;border:1.5px solid var(--cal-accent);color:#3f6f1f;background:#f3f8e8}
+.cal-pill.cal-pill-add:hover{background:var(--cal-accent);color:#fff}
 .cal-pill.cal-pill-view{font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:11.5px;border-color:var(--cal-title);color:var(--cal-title)}
 .cal-pill.cal-pill-view.on{background:var(--cal-title);color:#fff}
 .cal-pill.cal-pill-view.on::before{content:none!important}
@@ -1044,7 +1046,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BD</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BE</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4478,6 +4480,10 @@ async function calFetch(manual){
 
 /* ---------- Render ---------- */
 /* ---------- Capas: MKT & COMUNICACIÓN y PRODUCCIÓN AGENDA (datos de sus propias secciones, así el check es el mismo) ---------- */
+function projsOfFields(fields){      // columna PROYECTO de la fila de MKT ("A, B") → claves de proyecto
+  var v = ''; (fields || []).forEach(function(f){ if(norm(f[0]) === 'PROYECTO') v = String(f[1] || ''); });
+  return v.split(/\s*[,;|]\s*/).map(function(x){ return fixCat(norm(x)); }).filter(Boolean);
+}
 function buildMktLayer(){
   var out = [], data, map;
   try{ data = MKT_DATA; map = MKT_ROW_MAP; }catch(x){ return out; }
@@ -4486,7 +4492,7 @@ function buildMktLayer(){
     var row = map[i], need = String(r.necesidad || ''), fields = (r.fields || []).filter(function(f){ return String(f[0]).trim().toUpperCase() !== 'NOTIFICADO'; });
     out.push({key:'mkt:' + row, mkt:true, layer:'mkt', row:row, fields:fields, need:need, s:r.fechaSer, e:r.fechaSer, name:need.trim() || String(r.resp || '').trim() || 'Tarea',
       cat:MKT_CAT, cats:[MKT_CAT], catLabel:'MKT & COMUNICACIÓN', topLabel:'MKT & COMUNICACIÓN', est:'', kind:'ok', desc:'', lugar:r.espacio || '', resp:r.resp || '', hora:r.horario || '',
-      done:!!r.completado, por:r.completadoPor || '', canOk:true, cardDesc:[r.resp, r.horario, r.espacio].filter(function(x){ return String(x || '').trim(); }).join(' · ')});
+      projs:projsOfFields(r.fields), done:!!r.completado, por:r.completadoPor || '', canOk:true, cardDesc:[r.resp, r.horario, r.espacio].filter(function(x){ return String(x || '').trim(); }).join(' · ')});
   });
   return out;
 }
@@ -4619,7 +4625,7 @@ function tagHtml(e){
 function areaKeyOf(e){ return e.layer === 'mkt' ? 'MKT & COMUNICACION' : (e.layer === 'pag' ? 'AGENDA' : (e.area || '')); }
 function areaOn(k){ return !!AREA && (AREA === '__all' || AREA === k); }
 function projOn(e){ var cs = e.cats || [e.cat]; if(PMODE === 'none') return false; if(e.area && !(e.cats && e.cats.length)) return false; return FILTERS.length ? cs.some(function(k){ return FILTERS.indexOf(k) >= 0; }) : true; }
-function visibleEvents(){ return EVENTS.filter(function(e){ if(e.layer) return areaOn(areaKeyOf(e)); if(e.area && areaOn(e.area)) return true; return projOn(e); }); }   // proyectos (todos / vacíos / elegidos) + el área elegida
+function visibleEvents(){ return EVENTS.filter(function(e){ if(e.layer){ if(areaOn(areaKeyOf(e))) return true; return !!(e.projs && e.projs.length) && projOn({cats:e.projs}); } if(e.area && areaOn(e.area)) return true; return projOn(e); }); }   // proyectos (todos / vacíos / elegidos) + el área elegida
 
 function render(){
   if(!VIEW) VIEW = monthNow();
@@ -4637,7 +4643,8 @@ function render(){
     '<button class="cal-pill cal-pill-view' + (vaciosOn ? ' on' : '') + '" data-cat="__none" aria-pressed="' + vaciosOn + '" title="Calendario sin tareas de proyectos (solo es un filtro visual: no borra nada)">Proyectos vacíos</button>' +
     cats.map(function(c){
       var sp = c.k === 'CICLOS' ? ' cal-pill-ciclos' : '', ic = c.k === 'CICLOS' ? '<b class="cal-pill-ic" aria-hidden="true">☾</b>' : '<i style="background:' + catColor(c.k) + '"></i>';
-      return '<button class="cal-pill' + sp + (FILTERS.indexOf(c.k) >= 0 ? ' on' : '') + '" data-cat="' + esc(c.k) + '" aria-pressed="' + (FILTERS.indexOf(c.k) >= 0) + '">' + ic + esc(c.label || c.k) + '</button>'; }).join('');
+      return '<button class="cal-pill' + sp + (FILTERS.indexOf(c.k) >= 0 ? ' on' : '') + '" data-cat="' + esc(c.k) + '" aria-pressed="' + (FILTERS.indexOf(c.k) >= 0) + '">' + ic + esc(c.label || c.k) + '</button>'; }).join('') +
+    '<button type="button" class="cal-pill cal-pill-add" id="tk-new" title="Crear una fecha asociada a un proyecto">+ Fecha de proyecto</button>';
   el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span><select class="cal-area-sel' + (AREA ? ' on' : '') + '" id="cal-area-sel" aria-label="Seleccionar área"><option value="">Seleccionar área</option>' +
     AREAS.map(function(k){ return '<option value="' + esc(k) + '"' + (AREA === k ? ' selected' : '') + '>' + esc(LABELS[k] || k) + '</option>'; }).join('') +
     '<option value="__all"' + (AREA === '__all' ? ' selected' : '') + '>Ver todas las áreas</option></select>' +
@@ -4714,7 +4721,7 @@ function fillPop(e){
   h += '<dl class="cal-pop-fields">';
   e.fields.forEach(function(f){
     var v = String(f[1]), has = v.trim() !== '';
-    h += '<div class="cal-pop-f"><dt>' + esc(f[0]) + '</dt><dd class="' + (has ? '' : 'vacio') + '">' + (has ? esc(v) : '—') + '</dd></div>';
+    h += '<div class="cal-pop-f"><dt>' + esc(e.mkt ? ({'INFO':'Texto a publicar','NECESIDAD':'Título'}[String(f[0]).trim().toUpperCase()] || f[0]) : f[0]) + '</dt><dd class="' + (has ? '' : 'vacio') + '">' + (has ? (e.mkt && window.pbLinkify ? window.pbLinkify(v) : esc(v)) : '—') + '</dd></div>';
   });
   h += '</dl>';
   if(e.layer && e.canOk) h += '<div class="cal-pop-ok"><button type="button" class="cal-ok' + (e.done ? ' done' : '') + '" data-ok="' + esc(e.key) + '">' + (e.done ? '✓ Completado · deshacer' : 'Completar') + '</button>' + (e.done && e.por ? '<span class="cal-card-por">✓ Completó: ' + esc(e.por) + '</span>' : '') + '</div>';
@@ -4797,7 +4804,7 @@ window.__calTest = {parseEvents:parseEvents, parseMktEvents:parseMktEvents, rang
 document.addEventListener('click', function(ev){
   var nb = ev.target.closest && ev.target.closest('#cal-area-new');
   if(nb){ ev.preventDefault(); if(AREA === 'MKT & COMUNICACION'){ var mf = document.getElementById('mf-new'); if(mf){ mf.click(); return; } } if(window.TASK_BRIDGE && AREA && AREA !== '__all') window.TASK_BRIDGE.createArea(AREA, ''); return; }   // MKT usa su propio formulario
-  var b = ev.target.closest && ev.target.closest('#cal-pills .cal-pill'); if(!b) return;
+  var b = ev.target.closest && ev.target.closest('#cal-pills .cal-pill'); if(!b || b.id === 'tk-new') return;      // + FECHA DE PROYECTO la maneja el bloque de Tareas
   var k = b.getAttribute('data-cat') || '';
   if(!k){ FILTERS = []; PMODE = 'all'; }                                   // PROYECTOS TODOS
   else if(k === '__none'){ FILTERS = []; PMODE = PMODE === 'none' ? 'all' : 'none'; }   // PROYECTOS VACÍOS (solo oculta, no borra)
@@ -4838,7 +4845,6 @@ setInterval(calFetch, 5 * 60 * 1000);
   .cal-num:hover .cal-add,.cal-add:focus-visible{opacity:1}
   .cal-add:hover{background:var(--cal-accent,#8cb83c);border-color:var(--cal-accent,#8cb83c);color:#fff;opacity:1}
   @media(hover:none){.cal-add{opacity:.6}}
-  .tk-new{background:var(--cal-accent,#8cb83c)!important;border-color:var(--cal-accent,#8cb83c)!important;color:#fff!important}
   .tk-chip{font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border,#c8d8c0);background:#fff;color:var(--text2,#3a5040);border-radius:999px;padding:.25rem .7rem;cursor:pointer}
   .tk-chip:hover{background:#eef3e8}
   .tk-st{font-size:11px;color:var(--text3,#6a8070);font-family:'DM Mono',monospace}
@@ -4923,7 +4929,6 @@ var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCE
 var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgente']];
 
 var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0;
-var WHO_LIST = ['Nico','Andre','Pili','Valen'];
 function getWho(){ try{ return localStorage.getItem('nucleo_who') || ''; }catch(x){ return ''; } }
 function setWho(v){ try{ localStorage.setItem('nucleo_who', v); }catch(x){} }
 
@@ -5154,6 +5159,7 @@ function urlsIn(text){
   return out;
 }
 function linksHtml(text){ return urlsIn(text).map(function(u){ return '<a href="' + esc(/^www\./i.test(u) ? 'https://' + u : u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>'; }).join(''); }
+window.pbLinkify = linkify; window.pbLinks = linksHtml;      // lo usan también los detalles de MKT y del calendario
 var AREA_LABEL = {'MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION':'PRODUCCIÓN','GASTRONOMIA':'GASTRONOMÍA','AGENDA':'AGENDA'};
 /* ---------- detalle de una tarea de área (con links) ---------- */
 function openAreaView(id){
@@ -5184,8 +5190,7 @@ function openAreaForm(opts){
     var v = t || {evento:'', titulo:'', descripcion:'', limite:opts.fecha || '', cierre:'', responsable:[], categoria:'', estado:'A CONFIRMAR'};
     var SEL = String(v.categoria || '').split(/\s*[,;|]\s*/).map(function(x){ return C.fix(C.norm(x)); }).filter(Boolean);
     var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
-    var P = {resp:toArr(v.responsable)}, w0 = getWho(), wOther = w0 && WHO_LIST.indexOf(w0) < 0;
-    var oWho = '<option value="">Elegí quién carga</option>' + WHO_LIST.map(function(n){ return '<option' + (n === w0 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '<option value="__otro"' + (wOther ? ' selected' : '') + '>Otro…</option>';
+    var P = {resp:toArr(v.responsable)}, w0 = getWho();
     var info = t ? 'Creada por <b>' + esc(t.creadaPor || 'sin registrar') + '</b> el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc((t.actualizadaPor ? t.actualizadaPor + ' · ' : '') + fmtStamp(t.actualizada)) : '') : '';
     var html = '<div class="tk-f">' +
       '<label>Fecha<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
@@ -5196,7 +5201,7 @@ function openAreaForm(opts){
       '<label>Tarea<textarea id="tk-desc" class="tk-big" maxlength="3900" placeholder="Escribí la tarea. Los links (https://…) se vuelven clickeables.">' + esc(v.descripcion) + '</textarea></label>' +
       '<div class="tk-links" id="tk-links"></div>' +
       '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '">' + oEst + '</select></label>' +
-      '<div class="tk-row"><label>' + (t ? 'Modificada por' : 'Creada por') + '<select id="tk-who">' + oWho + '</select></label><label id="tk-who2-box" style="display:' + (wOther ? 'flex' : 'none') + '">Nombre<input type="text" id="tk-who2" maxlength="40" value="' + (wOther ? esc(w0) : '') + '"></label></div>' +
+      '<label>' + (t ? 'Modificada por' : 'Creada por') + '<input type="text" id="tk-who" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc(w0) + '"></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
       '<div class="tk-btns"><button type="button" class="cal-btn pri" id="tk-save">' + (t ? 'Guardar cambios' : 'Crear tarea') + '</button>' +
@@ -5217,10 +5222,9 @@ function openAreaForm(opts){
     function paintLinks(){ el('tk-links').innerHTML = linksHtml(el('tk-desc').value); }
     el('tk-desc').oninput = paintLinks; paintLinks();
     el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
-    el('tk-who').onchange = function(){ el('tk-who2-box').style.display = this.value === '__otro' ? 'flex' : 'none'; };
     paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)');
     function fail(m){ el('tk-err').textContent = m; }
-    function whoVal(){ var x = el('tk-who').value; return x === '__otro' ? cleanName(el('tk-who2').value) : x; }
+    function whoVal(){ return cleanName(el('tk-who').value); }
     el('tk-save').onclick = function(){
       addTyped('resp', P);
       var titulo = el('tk-evento').value.trim(), who = whoVal();
@@ -5295,9 +5299,7 @@ window.TASK_BRIDGE = {
 function mount(){
   var tb = document.querySelector('#section-cal .cal-toolbar'), sp = tb && tb.querySelector('.cal-spacer');
   if(!tb || !sp) return false;
-  if(document.getElementById('tk-new')) return true;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'tk-new'; b.className = 'cal-btn tk-new'; b.textContent = '+ Tarea de proyecto';
-  sp.parentNode.insertBefore(b, sp);
+  if(document.getElementById('tk-status')) return true;
   var s = document.createElement('span'); s.id = 'tk-status'; s.className = 'tk-st';
   sp.parentNode.insertBefore(s, sp.nextSibling);
   setStatus(); return true;
@@ -5629,7 +5631,7 @@ function mktPopOpen(r){
     d.addEventListener('click',ev=>{ if(ev.target===d||ev.target.closest('.cal-pop-x')) mktPopClose(); });
   }
   let h='<h3 id="mkt-pop-title" class="cal-pop-title">'+mktEsc(r.resp||'Actividad')+'</h3>'+(r.fechaSer!=null?'<div class="cal-pop-date">'+mktFmtFull(r.fechaSer)+'</div>':'')+'<dl class="cal-pop-fields">';
-  r.fields.forEach(f=>{ const v=String(f[1]), has=v.trim()!==''; h+='<div class="cal-pop-f"><dt>'+mktEsc(f[0])+'</dt><dd class="'+(has?'':'vacio')+'">'+(has?mktEsc(v):'—')+'</dd></div>'; });
+  r.fields.forEach(f=>{ const v=String(f[1]), has=v.trim()!==''; const lb=({INFO:'Texto a publicar',NECESIDAD:'Título'})[String(f[0]).trim().toUpperCase()]||f[0]; h+='<div class="cal-pop-f"><dt>'+mktEsc(lb)+'</dt><dd class="'+(has?'':'vacio')+'">'+(has?(window.pbLinkify?window.pbLinkify(v):mktEsc(v)):'—')+'</dd></div>'; });
   document.getElementById('mkt-pop-body').innerHTML=h+'</dl>'+(MKT_APPS_SCRIPT_URL?'<div class="tk-btns" style="padding:1rem 0 .4rem"><button type="button" class="cal-btn pri" data-mkt-edit="'+MKT_DATA.indexOf(r)+'">✎ Editar tarea</button></div>':'');
   if(d.style.display==='none'){ d._y=window.pageYOffset; document.documentElement.classList.add('cal-pop-lock'); }
   d.style.display='flex';
@@ -5898,6 +5900,18 @@ function call(params, minV){
   });
 }
 
+var CANALES = ['Instagram','WhatsApp','Web','Newsletter'];      // canales base; se suman los que ya usa la hoja
+function fieldOf(r, name){ var v = ''; ((r && r.fields) || []).forEach(function(f){ if(nrm(f[0]) === name) v = String(f[1] || '').trim(); }); return v; }
+function projOf(r){ var C = window.CAL_API; return fieldOf(r, 'PROYECTO').split(/\s*[,;|]\s*/).map(function(x){ return C ? C.fix(C.norm(x)) : nrm(x); }).filter(Boolean); }
+function canalesList(actual){
+  var seen = {}, out = [];
+  function add(x){ x = String(x || '').trim(); var k = nrm(x); if(!x || x.length > 40 || seen[k]) return; seen[k] = 1; out.push(x); }
+  CANALES.forEach(add);
+  var extra = []; try{ (MKT_DATA || []).forEach(function(r){ extra.push(String(r.espacioRaw != null ? r.espacioRaw : r.espacio || '').trim()); }); }catch(x){}
+  extra.filter(function(x){ return x && !seen[nrm(x)]; }).sort(function(a, b){ return a.localeCompare(b, 'es'); }).forEach(add);
+  if(actual && !seen[nrm(actual)]){ seen[nrm(actual)] = 1; out.push(String(actual).trim()); }
+  return out;
+}
 function openForm(opts){
   if(typeof MKT_APPS_SCRIPT_URL === 'undefined' || !MKT_APPS_SCRIPT_URL){ toast('Falta conectar el Apps Script de MKT & Comunicación', true); return; }
   var r = opts.i != null ? MKT_DATA[opts.i] : null, sheetRow = opts.i != null ? MKT_ROW_MAP[opts.i] : null;
@@ -5905,19 +5919,28 @@ function openForm(opts){
   var dnorm = r ? nrm(r.dia) : '', diaSel = '';
   DIAS.forEach(function(d){ if(nrm(d) === dnorm) diaSel = d; });
   var orig = r ? {fecha:(r.fechaSer != null ? serIso(r.fechaSer) : ''), dia:diaSel, resp:r.resp || '', horario:r.horario || '', espacio:(r.espacioRaw != null ? r.espacioRaw : r.espacio) || '',
-                  necesidad:(r.necesidadRaw != null ? r.necesidadRaw : r.necesidad) || '', info:r.info || '', notas:r.notas || ''}
-               : {fecha:opts.fecha || todayIso(), dia:'', resp:'', horario:'', espacio:'', necesidad:'', info:'', notas:''};
+                  necesidad:(r.necesidadRaw != null ? r.necesidadRaw : r.necesidad) || '', info:r.info || '', notas:r.notas || '', proyecto:projOf(r).join(', ')}
+               : {fecha:opts.fecha || todayIso(), dia:'', resp:'', horario:'', espacio:'', necesidad:'', info:'', notas:'', proyecto:''};
+  var C = window.CAL_API, cats = C ? C.cats() : [], SEL = orig.proyecto ? orig.proyecto.split(', ') : [];
+  var canales = canalesList(orig.espacio);
+  var oEsp = '<option value="">Elegí el canal…</option>' + canales.map(function(c){ return '<option value="' + esc(c) + '"' + (nrm(c) === nrm(orig.espacio) && orig.espacio ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="__otro">Otro…</option>';
   var oDia = '<option value="">Elegí el día…</option>' + DIAS.map(function(d){ return '<option value="' + d + '"' + (d === orig.dia ? ' selected' : '') + '>' + d + '</option>'; }).join('');
   var html = '<div class="tk-f">' +
     '<label>Fecha<input type="date" id="mf-fecha" value="' + esc(orig.fecha) + '"></label>' +
     '<div id="mf-dia-auto" class="tk-info" style="margin-top:-.3rem"></div>' +
     '<label id="mf-dia-box" style="display:none">Día de la semana (tarea semanal, se repite todas las semanas)<select id="mf-dia">' + oDia + '</select></label>' +
+    '<div class="tk-lab">Seleccionar proyecto (podés elegir más de uno)<div class="tk-dd"><button type="button" class="tk-dd-btn" id="mf-dd-btn" aria-expanded="false"><span id="mf-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<div class="tk-dd-panel" id="mf-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '"><i style="background:' + C.color(c.k) + '"></i>' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>' +
+    '<label>Título<input type="text" id="mf-nec" maxlength="300" placeholder="Ej: TLM - JAM" value="' + esc(orig.necesidad) + '"></label>' +
     '<label>Responsable<input type="text" id="mf-resp" maxlength="120" placeholder="Ej: Nico (si son varios: Pili, Nico)" value="' + esc(orig.resp) + '"></label>' +
     '<div class="tk-row"><label>Horario<input type="text" id="mf-hor" maxlength="60" placeholder="Ej: 10 a 12" value="' + esc(orig.horario) + '"></label>' +
-    '<label>Espacio<input type="text" id="mf-esp" maxlength="120" placeholder="Ej: Instagram" value="' + esc(orig.espacio) + '"></label></div>' +
-    '<label>Necesidad<input type="text" id="mf-nec" maxlength="300" placeholder="Ej: AGENDA-TLM- INICIO CICLO VERANO" value="' + esc(orig.necesidad) + '"></label>' +
-    '<label>Info<textarea id="mf-info" maxlength="1000">' + esc(orig.info) + '</textarea></label>' +
+    '<label>Espacio<select id="mf-esp">' + oEsp + '</select></label></div>' +
+    '<label id="mf-esp2-box" style="display:none">Otro canal<input type="text" id="mf-esp2" maxlength="120" placeholder="Escribí el canal"></label>' +
+    '<label>Texto a publicar<textarea id="mf-info" class="tk-big" maxlength="3000" placeholder="Escribí el texto de la publicación. Los links (https://…) se vuelven clickeables.">' + esc(orig.info) + '</textarea></label>' +
+    '<div class="tk-links" id="mf-links"></div>' +
     '<label>Notas<textarea id="mf-notas" maxlength="1000">' + esc(orig.notas) + '</textarea></label>' +
+    (r ? (fieldOf(r, 'CREADA POR') ? '<div class="tk-info">Creada por <b>' + esc(fieldOf(r, 'CREADA POR')) + '</b></div>' : '')
+       : '<label>Creada por<input type="text" id="mf-who" maxlength="60" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc((function(){ try{ return localStorage.getItem('nucleo_who') || ''; }catch(x){ return ''; } })()) + '"></label>') +
     (r && r.completado ? '<div class="mf-por">✓ Completada' + (r.completadoPor ? ' por ' + esc(r.completadoPor) : '') + ' (esto no cambia al editar)</div>'
       : '<div class="tk-info">Quién completa: al tocar <b>Completar</b> se elige la persona (' + esc((typeof MKT_QUIENES !== 'undefined' ? MKT_QUIENES : []).join(', ')) + ') y queda registrada como “✓ Completó: …”.</div>') +
     '<div class="tk-err" id="mf-err"></div>' +
@@ -5932,6 +5955,17 @@ function openForm(opts){
     $('mf-dia-auto').innerHTML = f ? 'Día: <b>' + esc(diaDe(f)) + '</b>. Para una tarea semanal, dejá la fecha vacía.' : '';
   }
   paintDia(); $('mf-fecha').onchange = paintDia; $('mf-fecha').oninput = paintDia;
+  function paintDd(){
+    Array.prototype.forEach.call(document.querySelectorAll('#mf-dd-panel .tk-dd-it'), function(b){ b.classList.toggle('on', SEL.indexOf(b.getAttribute('data-k')) >= 0); });
+    var names = SEL.map(function(k){ return (cats.filter(function(c){ return c.k === k; })[0] || {label:k}).label; });
+    $('mf-dd-txt').innerHTML = names.length ? esc(names.join(', ')) : '<span class="ph">Seleccionar proyecto</span>';
+  }
+  $('mf-dd-btn').onclick = function(){ var p = $('mf-dd-panel'), open = p.style.display === 'none'; p.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  $('mf-dd-panel').onclick = function(ev){ var b = ev.target.closest && ev.target.closest('.tk-dd-it'); if(!b) return; var k = b.getAttribute('data-k'), i = SEL.indexOf(k); if(i >= 0) SEL.splice(i, 1); else SEL.push(k); paintDd(); };
+  paintDd();
+  function paintLinks(){ $('mf-links').innerHTML = window.pbLinks ? window.pbLinks($('mf-info').value) : ''; }
+  $('mf-info').oninput = paintLinks; paintLinks();
+  $('mf-esp').onchange = function(){ $('mf-esp2-box').style.display = this.value === '__otro' ? '' : 'none'; };
   $('mf-cancel').onclick = closePop;
   if(r) $('mf-del').onclick = function(){
     var b = this;
@@ -5944,25 +5978,29 @@ function openForm(opts){
   function fail(m){ $('mf-err').textContent = m; }
   $('mf-save').onclick = function(){
     if(BUSY) return;
-    var f = {fecha:$('mf-fecha').value, dia:$('mf-dia').value, resp:$('mf-resp').value.trim(), horario:$('mf-hor').value.trim(), espacio:$('mf-esp').value.trim(),
+    var esp = $('mf-esp').value === '__otro' ? $('mf-esp2').value.trim() : $('mf-esp').value;
+    var f = {fecha:$('mf-fecha').value, dia:$('mf-dia').value, proyecto:SEL.join(', '), resp:$('mf-resp').value.trim(), horario:$('mf-hor').value.trim(), espacio:esp,
              necesidad:$('mf-nec').value.trim(), info:$('mf-info').value.trim(), notas:$('mf-notas').value.trim()};
+    var who = $('mf-who') ? $('mf-who').value.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
     if(!f.fecha && !f.dia) return fail('Elegí una fecha (o el día de la semana si es una tarea semanal).');
-    if(!f.necesidad) return fail('Escribí la necesidad.');
+    if(!f.necesidad) return fail('Escribí el título.');
+    if(!r && !who) return fail('Escribí quién carga la tarea.');
+    if(who){ try{ localStorage.setItem('nucleo_who', who); }catch(x){} }
     var params, data;
     if(!r){
-      data = {fecha:f.fecha, resp:f.resp, horario:f.horario, espacio:f.espacio, necesidad:f.necesidad, info:f.info, notas:f.notas};
+      data = {fecha:f.fecha, proyecto:f.proyecto, resp:f.resp, horario:f.horario, espacio:f.espacio, necesidad:f.necesidad, info:f.info, notas:f.notas, creadaPor:who};
       if(!f.fecha) data.dia = f.dia;
       params = {action:'add', data:JSON.stringify(data)};
     } else {
       data = {};
       if(f.fecha !== orig.fecha){ data.fecha = f.fecha; if(!f.fecha) data.dia = f.dia; }
       else if(!f.fecha && f.dia !== orig.dia) data.dia = f.dia;
-      ['resp','horario','espacio','necesidad','info','notas'].forEach(function(k){ if(f[k] !== String(orig[k]).trim()) data[k] = f[k]; });
+      ['proyecto','resp','horario','espacio','necesidad','info','notas'].forEach(function(k){ if(f[k] !== String(orig[k]).trim()) data[k] = f[k]; });
       if(!Object.keys(data).length){ closePop(); return; }
       params = {action:'update', row:sheetRow, n:nrm(orig.necesidad).toLowerCase().slice(0, 25), data:JSON.stringify(data)};
     }
     BUSY = true; var btn = $('mf-save'); btn.disabled = true; btn.textContent = 'Guardando…'; fail('');
-    call(params).then(function(){
+    call(params, 4).then(function(){
       BUSY = false; closePop(); toast(r ? 'Cambios guardados en la planilla' : 'Tarea creada en la planilla');
       return fetchMkt();
     }).catch(function(e){ BUSY = false; btn.disabled = false; btn.textContent = r ? 'Guardar cambios' : 'Crear tarea'; fail('No se pudo guardar: ' + (e && e.message || e)); });
