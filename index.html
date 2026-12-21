@@ -1046,7 +1046,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BK</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BL</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4722,7 +4722,7 @@ function fillPop(e){
   h += '<dl class="cal-pop-fields">';
   e.fields.forEach(function(f){
     var v = String(f[1]), has = v.trim() !== '';
-    h += '<div class="cal-pop-f"><dt>' + esc(e.mkt ? ({'INFO':'Texto a publicar','NECESIDAD':'Título'}[String(f[0]).trim().toUpperCase()] || f[0]) : f[0]) + '</dt><dd class="' + (has ? '' : 'vacio') + '">' + (has ? (e.mkt && window.pbLinkify ? window.pbLinkify(v) : esc(v)) : '—') + '</dd></div>';
+    h += '<div class="cal-pop-f"><dt>' + esc(e.mkt ? ({'INFO':'Texto a publicar','NECESIDAD':'Título'}[String(f[0]).trim().toUpperCase()] || f[0]) : f[0]) + '</dt><dd class="' + (has ? '' : 'vacio') + '">' + (has ? ((e.mkt || e.pag) && window.pbLinkify ? window.pbLinkify(v) : esc(v)) : '—') + '</dd></div>';
   });
   h += '</dl>';
   if(e.layer && e.canOk) h += '<div class="cal-pop-ok"><button type="button" class="cal-ok' + (e.done ? ' done' : '') + '" data-ok="' + esc(e.key) + '">' + (e.done ? '✓ Completado · deshacer' : 'Completar') + '</button>' + (e.done && e.por ? '<span class="cal-card-por">✓ Completó: ' + esc(e.por) + '</span>' : '') + '</div>';
@@ -5170,6 +5170,7 @@ function urlsIn(text){
 }
 function linksHtml(text){ return urlsIn(text).map(function(u){ return '<a href="' + esc(/^www\./i.test(u) ? 'https://' + u : u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>'; }).join(''); }
 window.pbLinkify = linkify; window.pbLinks = linksHtml;
+window.pbDd = {html:ddHtml, bind:bindDd};      // desplegable de proyectos (también lo usa Producción Agenda)
 window.pbPeople = {paint:function(P, ph){ paintPpl('resp', P, ph); }, add:function(P){ return addTyped('resp', P); }};      // Responsable: escribir + Enter (lo usa también MKT)      // lo usan también los detalles de MKT y del calendario
 var AREA_LABEL = {'MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION':'PRODUCCIÓN','GASTRONOMIA':'GASTRONOMÍA','AGENDA':'AGENDA'};
 /* ---------- detalle de una tarea de área (con links) ---------- */
@@ -6229,7 +6230,7 @@ function popOpen(r){
     d.addEventListener('click', function(ev){ if(ev.target === d || ev.target.closest('.cal-pop-x')) popClose(); });
   }
   var h = '<h3 id="pag-pop-title" class="cal-pop-title">' + esc(r.name || 'Actividad') + '</h3><div class="cal-pop-date">' + esc(fmtFull(r)) + '</div><dl class="cal-pop-fields">';
-  r.fields.forEach(function(f){ var v = String(f[1]), has = v.trim() !== ''; h += '<div class="cal-pop-f"><dt>' + esc(f[0]) + '</dt><dd class="' + (has ? '' : 'vacio') + '">' + (has ? esc(v) : '—') + '</dd></div>'; });
+  r.fields.forEach(function(f){ var v = String(f[1]), has = v.trim() !== ''; h += '<div class="cal-pop-f"><dt>' + esc(f[0]) + '</dt><dd class="' + (has ? '' : 'vacio') + '">' + (has ? (window.pbLinkify ? window.pbLinkify(v) : esc(v)) : '—') + '</dd></div>'; });
   $('pag-pop-body').innerHTML = h + '</dl>' + (PAG_APPS_SCRIPT_URL ? '<div class="tk-btns" style="padding:1rem 0 .4rem"><button type="button" class="cal-btn pri" data-pag-edit="' + r.i + '">✎ Editar tarea</button></div>' : '');
   if(d.style.display === 'none'){ d._y = window.pageYOffset; document.documentElement.classList.add('cal-pop-lock'); }
   d.style.display = 'flex';
@@ -6394,7 +6395,8 @@ function openForm(opts){
   var api = window.CAL_API; if(!api || !B() || !B().enabled()){ toast('Falta conectar el Apps Script de Producción Agenda', true); return; }
   var r = opts.i != null ? B().row(opts.i) : null;
   if(opts.i != null && !r){ toast('La tarea ya no existe', true); return; }
-  var orig = r ? {inicio:iso(r.s), cierre:r.e !== r.s ? iso(r.e) : '', evento:field(r, 'NOMBRE DEL EVENTO'), tarea:field(r, 'TAREA'), estado:estadoDe(r.est)} : {inicio:opts.fecha || todayIso(), cierre:'', evento:'', tarea:'', estado:'A CONFIRMAR'};
+  var orig = r ? {inicio:iso(r.s), cierre:r.e !== r.s ? iso(r.e) : '', evento:field(r, 'NOMBRE DEL EVENTO'), tarea:field(r, 'TAREA'), estado:estadoDe(r.est), resp:field(r, 'RESPONSABLE')} : {inicio:opts.fecha || todayIso(), cierre:'', evento:'', tarea:'', estado:'A CONFIRMAR', resp:''};
+  var PP = {resp:String(orig.resp || '').split(/\s*,\s*/).filter(Boolean)}, creadaPor = r ? field(r, 'CREADA POR') : '';
   if(orig.tarea && /^[-–—]+$/.test(orig.tarea)) orig.tarea = '';
   var cats = api.cats().slice(), known = {}; cats.forEach(function(c){ known[c.k] = 1; });
   var SEL = [];
@@ -6406,30 +6408,27 @@ function openForm(opts){
   var origCat = SEL.join(', ');
   var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === orig.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
   var html = '<div class="tk-f">' +
-    '<div class="tk-row"><label>Fecha de inicio<input type="date" id="pf-ini" value="' + esc(orig.inicio) + '"></label>' +
-    '<label>Fecha de cierre<input type="date" id="pf-fin" value="' + esc(orig.cierre) + '"></label></div>' +
-    '<div class="tk-info" style="margin-top:-.3rem">Si dura varios días, elegí inicio y cierre. Si es un solo día, dejá el cierre vacío.</div>' +
-    '<label>Nombre del evento<input type="text" id="pf-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(orig.evento) + '"></label>' +
-    '<label>Tarea<input type="text" id="pf-tarea" maxlength="600" placeholder="Ej: Es en el PEZ con escenario 360 y posible show de danza previo." value="' + esc(orig.tarea) + '"></label>' +
-    '<div class="tk-lab">Categoría (podés elegir más de una)<div class="tk-cats" id="pf-cats">' + cats.map(function(c){ return '<button type="button" class="tk-cat" data-k="' + esc(c.k) + '" aria-pressed="false">' + esc(c.label) + '</button>'; }).join('') + '</div></div>' +
+    '<label>Fecha<input type="date" id="pf-ini" value="' + esc(orig.inicio) + '"></label>' +
+    (orig.cierre ? '<div class="tk-info" style="margin-top:-.3rem">Esta tarea dura hasta el ' + esc(orig.cierre.split('-').reverse().join('/')) + '. Si cambiás la fecha, se mueve todo el período.</div>' : '') +
+    (window.pbDd ? window.pbDd.html(cats, api, 'Seleccionar proyecto (podés elegir más de uno)') : '') +
+    '<label>Título<input type="text" id="pf-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(orig.evento) + '"></label>' +
+    '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
+    '<label>Tarea<textarea id="pf-tarea" class="tk-big" maxlength="3000" placeholder="Escribí la tarea. Los links (https://…) se vuelven clickeables.">' + esc(orig.tarea) + '</textarea></label>' +
+    '<div class="tk-links" id="pf-links"></div>' +
     '<label>Estado<select id="pf-est" class="tk-estsel tk-est-' + orig.estado.replace(/ /g, '-') + '">' + oEst + '</select></label>' +
+    (r ? (creadaPor ? '<div class="tk-info">Creada por <b>' + esc(creadaPor) + '</b></div>' : '')
+       : '<label>Creada por<input type="text" id="pf-who" maxlength="60" autocomplete="off" placeholder="Escribí tu nombre" value=""></label>') +
     '<div class="tk-err" id="pf-err"></div>' +
     '<div class="tk-btns"><button type="button" class="cal-btn pri" id="pf-save">' + (r ? 'Guardar cambios' : 'Crear tarea') + '</button><button type="button" class="cal-btn" id="pf-cancel">Cancelar</button>' + (r ? '<button type="button" class="cal-btn del" id="pf-del">Eliminar</button>' : '') + '</div></div>';
   var d = popEl();
   $('pf-pop-t').textContent = r ? 'Editar tarea · Producción Agenda' : 'Nueva tarea · Producción Agenda';
   $('pf-body').innerHTML = html; $('pf-body').scrollTop = 0;
   document.documentElement.classList.add('cal-pop-lock'); d.style.display = 'flex'; OPEN = true;
-  function paintCats(){
-    Array.prototype.forEach.call(document.querySelectorAll('#pf-cats .tk-cat'), function(b){
-      var k = b.getAttribute('data-k'), on = SEL.indexOf(k) >= 0;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('on', on);
-      b.style.background = on ? api.color(k) : ''; b.style.color = on ? api.fg(k) : ''; b.style.borderColor = on ? api.color(k) : '';
-    });
-  }
-  paintCats();
-  $('pf-cats').onclick = function(ev){ var b = ev.target.closest && ev.target.closest('.tk-cat'); if(!b) return; var k = b.getAttribute('data-k'), i = SEL.indexOf(k); if(i >= 0) SEL.splice(i, 1); else SEL.push(k); paintCats(); };
+  if(window.pbDd) window.pbDd.bind(SEL, cats);
+  if(window.pbPeople) window.pbPeople.paint(PP, 'Escribí un nombre y apretá Enter (podés poner varios)');
+  function paintLinks(){ $('pf-links').innerHTML = window.pbLinks ? window.pbLinks($('pf-tarea').value) : ''; }
+  $('pf-tarea').oninput = paintLinks; paintLinks();
   $('pf-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
-  $('pf-ini').onchange = function(){ var f = $('pf-fin'); if(f.value && f.value < this.value) f.value = this.value; };
   $('pf-cancel').onclick = closePop;
   if(r) $('pf-del').onclick = function(){
     var b = this;
@@ -6442,25 +6441,30 @@ function openForm(opts){
   function fail(m){ $('pf-err').textContent = m; }
   $('pf-save').onclick = function(){
     if(BUSY) return;
-    var f = {inicio:$('pf-ini').value, cierre:$('pf-fin').value, evento:$('pf-evento').value.trim(), tarea:$('pf-tarea').value.trim(), categoria:SEL.join(', '), estado:$('pf-est').value};
-    if(!f.inicio) return fail('Elegí la fecha de inicio.');
-    if(f.cierre && f.cierre < f.inicio) return fail('La fecha de cierre no puede ser anterior a la de inicio.');
-    if(!f.evento) return fail('Escribí el nombre del evento.');
+    if(window.pbPeople) window.pbPeople.add(PP);      // lo que quedó escrito sin Enter también cuenta
+    var who = $('pf-who') ? $('pf-who').value.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    var f = {inicio:$('pf-ini').value, cierre:orig.cierre, evento:$('pf-evento').value.trim(), tarea:$('pf-tarea').value.trim(), categoria:SEL.join(', '), estado:$('pf-est').value, responsable:PP.resp.join(', ')};
+    if(!f.inicio) return fail('Elegí la fecha.');
+    if(r && orig.cierre && f.inicio !== orig.inicio){ var dl = (Date.parse(f.inicio) - Date.parse(orig.inicio)) / 864e5; f.cierre = iso(Date.parse(orig.cierre) + dl * 864e5); }      // mueve el período completo
+    if(!f.evento) return fail('Escribí el título.');
     if(!f.tarea) return fail('Escribí la tarea.');
-    if(!f.categoria) return fail('Elegí al menos una categoría.');
+    if(!f.categoria) return fail('Elegí al menos un proyecto.');
+    if(!r && !who) return fail('Escribí quién carga la tarea.');
     var params, data = f;
+    if(!r) data.creadaPor = who;
     if(r){
       data = {};
-      if(f.inicio !== orig.inicio || f.cierre !== orig.cierre){ data.inicio = f.inicio; data.cierre = f.cierre; }
+      if(f.inicio !== orig.inicio){ data.inicio = f.inicio; data.cierre = f.cierre; }
       if(f.evento !== orig.evento) data.evento = f.evento;
       if(f.tarea !== orig.tarea) data.tarea = f.tarea;
       if(f.categoria !== origCat) data.categoria = f.categoria;
       if(f.estado !== orig.estado) data.estado = f.estado;
+      if(PP.resp.join(',') !== String(orig.resp || '').split(/\s*,\s*/).filter(Boolean).join(',')) data.responsable = f.responsable;
       if(!Object.keys(data).length){ closePop(); return; }
       params = {action:'update', row:r.row, n:norm(r.name).slice(0, 25), data:JSON.stringify(data)};
     } else params = {action:'add', data:JSON.stringify(data)};
     BUSY = true; var btn = $('pf-save'); btn.disabled = true; btn.textContent = 'Guardando…'; fail('');
-    call(params).then(function(){
+    call(params, 4).then(function(){
       BUSY = false; closePop(); toast(r ? 'Cambios guardados en la planilla' : 'Tarea creada en la planilla');
       return B().reload();
     }).catch(function(e){ BUSY = false; btn.disabled = false; btn.textContent = r ? 'Guardar cambios' : 'Crear tarea'; fail('No se pudo guardar: ' + (e && e.message || e)); });
