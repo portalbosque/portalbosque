@@ -422,12 +422,10 @@ html.cal-pop-lock body{overflow:hidden}
   .cal-pills{gap:.3rem;margin-bottom:0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:.4rem;align-items:center;scrollbar-width:none}
   .cal-pills::-webkit-scrollbar{display:none}
   .cal-pills .cal-pill,.cal-pills .cal-row-lab{flex:0 0 auto}
-  .cal-areas{margin:.4rem 0 .3rem;padding:.4rem .5rem;gap:.3rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .cal-areas::-webkit-scrollbar{display:none}
-  .cal-areas .cal-pill{flex:0 0 auto}
+  .cal-areas{margin:.4rem 0 .3rem;padding:.4rem .5rem;gap:.4rem;flex-wrap:nowrap}
   .cal-areas .cal-row-lab{display:none}
   .cal-area-sel{min-width:0;flex:1 1 auto;font-size:11.5px}
-  .cal-area-new{flex:0 0 auto;white-space:nowrap;position:sticky;right:0;box-shadow:-8px 0 8px -4px #f1f6fc}
+  .cal-area-new{flex:0 0 auto;white-space:nowrap}
   .cal-pill{white-space:nowrap;font-size:11px;padding:.2rem .6rem}
   .cal-wrap{padding:.7rem .7rem 1.2rem}
   .cal-dow,.cal-grid{display:none}
@@ -1048,7 +1046,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BH</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BJ</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4648,10 +4646,9 @@ function render(){
       var sp = '', ic = '<i style="background:' + catColor(c.k) + '"></i>';      // CICLOS usa el mismo estilo que los demás botones
       return '<button class="cal-pill' + sp + (FILTERS.indexOf(c.k) >= 0 ? ' on' : '') + '" data-cat="' + esc(c.k) + '" aria-pressed="' + (FILTERS.indexOf(c.k) >= 0) + '">' + ic + esc(c.label || c.k) + '</button>'; }).join('') +
     '<button type="button" class="cal-pill cal-pill-add" id="tk-new" title="Crear una fecha asociada a un proyecto">+ Fecha de proyecto</button>';
-  el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span>' +
-    AREAS.map(function(k){ return '<button type="button" class="cal-pill' + (AREA === k ? ' on' : '') + '" data-area="' + esc(k) + '" aria-pressed="' + (AREA === k) + '"><i style="background:' + catColor(k) + '"></i>' + esc(LABELS[k] || k) + '</button>'; }).join('') +
-    '<button type="button" class="cal-pill cal-pill-view' + (AREA === '__all' ? ' on' : '') + '" data-area="__all" aria-pressed="' + (AREA === '__all') + '">Áreas todas</button>' +
-    '<button type="button" class="cal-pill cal-pill-view' + (AREA === '__none' ? ' on' : '') + '" data-area="__none" aria-pressed="' + (AREA === '__none') + '" title="Calendario sin tareas de áreas (solo es un filtro visual: no borra nada)">Áreas vacías</button>' +
+  el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span><select class="cal-area-sel' + (AREA ? ' on' : '') + '" id="cal-area-sel" aria-label="Seleccionar área"><option value="">Seleccionar área</option>' +
+    AREAS.map(function(k){ return '<option value="' + esc(k) + '"' + (AREA === k ? ' selected' : '') + '>' + esc(LABELS[k] || k) + '</option>'; }).join('') +
+    '<option value="__all"' + (AREA === '__all' ? ' selected' : '') + '>Ver todas las áreas</option><option value="__none"' + (AREA === '__none' ? ' selected' : '') + '>Áreas vacías</option></select>' +
     (AREA && AREA !== '__all' && AREA !== '__none' ? '<button type="button" class="cal-btn cal-area-new" id="cal-area-new">+ Nueva tarea</button>' : '');
   el('cal-legend').innerHTML = cats.concat(AREAS.map(function(k){ return {k:k, label:LABELS[k] || k}; }).filter(function(c){ return c.k !== 'AGENDA'; }).concat([{k:'PRODUCCION AGENDA', label:'PRODUCCIÓN AGENDA'}])).map(function(c){ return '<span><i style="background:' + catColor(c.k) + '"></i>' + esc(c.label || c.k) + '</span>'; }).join('') +
     '<span><i style="background:#fff;border-style:dashed"></i>A confirmar</span><span><i style="background:repeating-linear-gradient(135deg,#ddd 0 3px,#fff 3px 6px)"></i>Cancelado</span>';
@@ -4815,10 +4812,9 @@ document.addEventListener('click', function(ev){
   else{ PMODE = 'all'; var i = FILTERS.indexOf(k); if(i >= 0) FILTERS.splice(i, 1); else FILTERS.push(k); }   // cada clic suma o quita un proyecto
   render();
 });
-document.addEventListener('click', function(ev){
-  var ab = ev.target.closest && ev.target.closest('#cal-areas .cal-pill[data-area]'); if(!ab) return;
-  var k = ab.getAttribute('data-area'); AREA = AREA === k ? '' : k;      // tocar de nuevo el área activa la desactiva
-  render();
+document.addEventListener('change', function(ev){
+  var sel = ev.target.closest && ev.target.closest('#cal-area-sel'); if(!sel) return;
+  AREA = sel.value || ''; render();
 });
 
 var baseShow = window.showSection;
