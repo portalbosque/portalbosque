@@ -416,7 +416,7 @@ html.cal-pop-lock body{overflow:hidden}
 .cal-ev.canc .cal-tag,.cal-li.canc .cal-tag{background:#b3261e}
 .cal-ev.conf,.cal-li.conf{border-style:dashed;border-width:1.5px}
 .cal-ev.conf .cal-tag,.cal-li.conf .cal-tag{background:#8a6d00}
-.cal-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem;font-size:12px;color:var(--text2);align-items:center}
+.cal-legend{display:none!important;gap:1rem;flex-wrap:wrap;margin-top:1rem;font-size:12px;color:var(--text2);align-items:center}
 .cal-legend span{display:inline-flex;align-items:center;gap:.4rem}
 .cal-legend i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.25);display:inline-block}
 .cal-empty{text-align:center;color:var(--text3);padding:1.2rem;font-size:13px}
@@ -1070,7 +1070,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BQ</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BT</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4514,7 +4514,7 @@ function buildMktLayer(){
   (data || []).forEach(function(r, i){
     if(!r || r.fechaSer == null) return;
     var row = map[i], need = String(r.necesidad || ''), fields = (r.fields || []).filter(function(f){ return String(f[0]).trim().toUpperCase() !== 'NOTIFICADO'; });
-    out.push({key:'mkt:' + row, mkt:true, layer:'mkt', row:row, fields:fields, need:need, s:r.fechaSer, e:r.fechaSer, name:need.trim() || String(r.resp || '').trim() || 'Tarea', mi:i,
+    out.push({key:'mkt:' + row, mkt:true, layer:'mkt', row:row, fields:fields, need:need, s:r.fechaSer, e:r.fechaSer, name:need.trim() || String(r.resp || '').trim() || 'Tarea', mi:i, projTxt:projsOfFields(r.fields).map(function(x){ return LABELS[x] || x; }).join(' · '),
       cat:MKT_CAT, cats:[MKT_CAT], catLabel:'MKT & COMUNICACIÓN', topLabel:'MKT & COMUNICACIÓN', est:'', kind:'ok', desc:'', lugar:r.espacio || '', resp:r.resp || '', hora:r.horario || '',
       projs:projsOfFields(r.fields), done:!!r.completado, por:r.completadoPor || '', canOk:true, cardDesc:[r.resp, r.horario, r.espacio].filter(function(x){ return String(x || '').trim(); }).join(' · ')});
   });
@@ -4525,7 +4525,7 @@ function buildPagLayer(){
   if(!B) return out;
   (B.rows() || []).forEach(function(r){
     var s = Math.round(r.s / DAY), e = Math.round(r.e / DAY), c = norm(String(r.cat || '').split(/\s*[,;]\s*/)[0]), est = norm(r.est), kind = /CANCEL/.test(est) ? 'canc' : (/CONFIRMAR|PENDIENTE|TENTATIV/.test(est) ? 'conf' : 'ok');
-    out.push({key:'pag:' + r.row, pag:true, layer:'pag', row:r.row, fields:r.fields, need:'', s:s, e:e, name:r.name || '(sin nombre)', cat:PAG_CAT, cats:[PAG_CAT], catLabel:'PRODUCCIÓN AGENDA', topLabel:r.cat || 'PRODUCCIÓN AGENDA',
+    out.push({key:'pag:' + r.row, pag:true, layer:'pag', row:r.row, fields:r.fields, need:'', s:s, e:e, name:r.name || '(sin nombre)', cat:PAG_CAT, cats:[PAG_CAT], catLabel:'PRODUCCIÓN AGENDA', topLabel:'PRODUCCIÓN AGENDA', projTxt:String(r.cat || '').split(/\s*[,;|]\s*/).filter(Boolean).map(function(x){ var k = fixCat(norm(x)); return LABELS[k] || k; }).join(' · '),
       accent:catColor(fixCat(c)), est:r.est || '', kind:kind, desc:'', lugar:'', resp:'', hora:'', done:!!r.done, canOk:!!B.enabled(), cardDesc:r.task || ''});
   });
   return out;
@@ -4609,7 +4609,7 @@ function cardHtml(e, multi){      // mismo diseño que Producción Agenda: categ
   var ok = '';
   if(e.canOk) ok = '<div><button type="button" class="cal-ok' + (e.done ? ' done' : '') + '" data-ok="' + esc(e.key) + '"' + (e.done ? ' title="Tocá para volver a dejarla pendiente"' : '') + '>' + (e.done ? '✓ Completado · deshacer' : 'Completar') + '</button></div>';
   if(e.task && e.areaTxt) return '<div class="cal-card-ar">' + esc(e.areaTxt) + tagHtml(e) + '</div>' + (e.projTxt ? '<div class="cal-card-pj">' + esc(e.projTxt) + '</div>' : '') + '<div class="cal-card-t">' + esc(e.name) + '</div><div><span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '">' + esc(e.estTxt) + '</span></div>' + (multi || '') + ok;
-  return '<div class="cal-card-top">' + esc(e.topLabel) + tagHtml(e) + '</div><div class="cal-card-t">' + esc(e.name) + '</div>' +
+  return '<div class="cal-card-top">' + esc(e.topLabel) + tagHtml(e) + '</div>' + (e.projTxt ? '<div class="cal-card-pj">' + esc(e.projTxt) + '</div>' : '') + '<div class="cal-card-t">' + esc(e.name) + '</div>' +
     (e.task && e.estCode ? '<div><span class="tk-pill tk-pill-' + e.estCode.replace(/ /g, '-') + '">' + esc(e.estTxt) + '</span></div>' : '') +
     (e.cardDesc ? '<small class="cal-card-d">' + esc(e.cardDesc) + '</small>' : '') + (multi || '') +
     (e.done && e.por ? '<div class="cal-card-por">✓ Completó: ' + esc(e.por) + '</div>' : '') + ok;
@@ -4751,7 +4751,9 @@ function fillPop(e){
   var h = '<h3 id="cal-pop-title" class="cal-pop-title">' + esc(title) + '</h3>' +
     (e.e > e.s ? '' : '<div class="cal-pop-date">' + esc(fmt(e.s)) + '</div>');
   h += '<dl class="cal-pop-fields">';
-  e.fields.forEach(function(f){
+  var fl = e.fields.slice();
+  if(e.mkt){ var pi = -1; fl.forEach(function(f, n){ if(String(f[0]).trim().toUpperCase() === 'PROYECTO') pi = n; }); if(pi >= 0){ var pf = fl.splice(pi, 1)[0], di = -1; fl.forEach(function(f, n){ if(/^D[IÍ]A$/.test(String(f[0]).trim().toUpperCase())) di = n; }); fl.splice(di >= 0 ? di + 1 : 0, 0, pf); } }      // PROYECTO va entre DÍA y RESPONSABLE
+  fl.forEach(function(f){
     var v = String(f[1]), has = v.trim() !== '';
     h += '<div class="cal-pop-f"><dt>' + esc(e.mkt ? ({'INFO':'Texto a publicar','NECESIDAD':'Título'}[String(f[0]).trim().toUpperCase()] || f[0]) : f[0]) + '</dt><dd class="' + (has ? '' : 'vacio') + '">' + (has ? ((e.mkt || e.pag) && window.pbLinkify ? window.pbLinkify(v) : esc(v)) : '—') + '</dd></div>';
   });
@@ -4979,11 +4981,9 @@ var TASKS_URL = 'https://script.google.com/macros/s/AKfycbzyUrOSh1nYCL3tqw8X7Sib
 var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCELADO','Cancelado'],['ELIMINADO','Eliminado']];
 var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgente']];
 
-var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0, ADMINS = [];      // ADMINS: Administradores de Agenda (los define el Apps Script)
+var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0;
 function nn(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
-function isAdmin(w){ var q = nn(w); return !!q && ADMINS.some(function(a){ return nn(a) === q; }); }
-function needsAdmin(area){ return !nn(area); }      // solo las fechas de proyecto (sin área) requieren al Administrador; las tareas de cualquier área las confirma cualquiera
-var MSG_ADMIN = 'Solo el Administrador de Agenda puede confirmar fechas. Escribí su nombre en "Modificada por".';
+function needsAdmin(area){ return !nn(area); }      // las fechas de proyecto (sin área) solo se confirman con el mail de aprobación; las tareas de un área las confirma cualquiera
 var CUR_WHO = '';      // el nombre NO se recuerda: cada formulario arranca vacío (solo se usa en esta sesión para el historial de cambios rápidos)
 try{ localStorage.removeItem('nucleo_who'); }catch(x){}      // borra el nombre que versiones anteriores guardaban en el navegador
 function getWho(){ return CUR_WHO; }
@@ -5006,7 +5006,7 @@ function callApi(params){
   return fetch(TASKS_URL + (TASKS_URL.indexOf('?') >= 0 ? '&' : '?') + q + '&t=' + Date.now()).then(function(r){ return r.json(); }).then(function(j){
     if(!j || typeof j.tareasV !== 'number') throw new Error('El Apps Script publicado no es el de Tareas');
     if(j.ok !== true) throw new Error(j.error || 'respuesta inválida');
-    TV = j.tareasV; if(j.adminsAgenda) ADMINS = j.adminsAgenda;
+    TV = j.tareasV;
     return j;
   });
 }
@@ -5019,13 +5019,14 @@ function sync(force){
     TASKS = j.tareas || []; COMS = j.comentarios || []; LAST = new Date(); ERR = ''; changed();
   }).catch(function(e){ ERR = String(e && e.message || e); setStatus(); });
 }
-function saveTask(patch, isNew){
+function saveTask(patch, isNew, extra){
   var snap = JSON.stringify(TASKS), tmp = null, t = null, iso = new Date().toISOString();
   SAVING++;
   if(isNew){ tmp = {id:'tmp' + Date.now(), creada:iso, creadaPor:getWho(), actualizada:iso, actualizadaPor:'', finalizada:''}; Object.keys(patch).forEach(function(k){ tmp[k] = patch[k]; }); TASKS.push(tmp); }
   else{ t = find(patch.id); if(t){ Object.keys(patch).forEach(function(k){ t[k] = patch[k]; }); t.actualizada = iso; } }
   changed();
-  return callApi({action:'save', data:JSON.stringify(patch)}).then(function(j){
+  var qp = {action:'save', data:JSON.stringify(patch)}; if(extra) Object.keys(extra).forEach(function(k){ qp[k] = extra[k]; });
+  return callApi(qp).then(function(j){
     var i = -1; TASKS.forEach(function(x, k){ if(x.id === (tmp ? tmp.id : patch.id)) i = k; });
     if(i >= 0) TASKS[i] = j.tarea; else TASKS.push(j.tarea);
     return j.tarea;
@@ -5157,7 +5158,8 @@ function openForm(opts){
       '<label>Información<input type="text" id="tk-titulo" maxlength="140" placeholder="Ej: Es en el PEZ con escenario 360 y posible show de danza previo." value="' + esc(v.titulo) + '"></label>' +
       ddHtml(cats, C, 'Proyecto (podés elegir más de uno)') +
       '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
-      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + (t ? '' : ' disabled title="Las fechas nuevas entran siempre A CONFIRMAR"') + '>' + oEst + '</select>' + (t ? '' : '<span class="tk-note">Las fechas nuevas entran siempre A CONFIRMAR. Solo el Administrador de Agenda puede confirmarlas.</span>') + '</label>' +
+      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + (t ? '' : ' disabled title="Las fechas nuevas entran siempre A CONFIRMAR"') + '>' + oEst + '</select>' + (t ? '<span class="tk-note">Para pasarla a CONFIRMADO hace falta la palabra clave (o el botón del mail de aprobación).</span>' : '<span class="tk-note">Las fechas nuevas entran siempre A CONFIRMAR.</span>') + '</label>' +
+      (t ? '<label id="tk-clave-box" style="display:none">Palabra clave<input type="password" id="tk-clave" maxlength="40" autocomplete="off" placeholder="Palabra clave para confirmar"></label>' : '') +
       '<label>' + (t ? 'Modificada por' : 'Creada por') + '<input type="text" id="tk-who" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc(w0) + '"></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
@@ -5170,7 +5172,7 @@ function openForm(opts){
     var el = function(id){ return document.getElementById(id); };
     bindDd(SEL, cats, paint);
     el('tk-limite').onchange = function(){ var c = el('tk-cierre'); if(c.value && c.value < this.value) c.value = this.value; };
-    el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
+    el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); var cb = el('tk-clave-box'); if(cb) cb.style.display = (t && this.value === 'CONFIRMADO' && t.estado !== 'CONFIRMADO') ? '' : 'none'; };
     paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)');
     function collect(){
       addTyped('resp', P);        // lo que quedó escrito sin confirmar también cuenta
@@ -5188,15 +5190,15 @@ function openForm(opts){
       if(!f.categoria) return fail('Elegí al menos un proyecto.');
       var who = cleanName(el('tk-who').value);
       if(!who) return fail(t ? 'Escribí quién hace el cambio.' : 'Escribí quién carga el proyecto.');
-      if(TV && TV < 6) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
+      if(TV && TV < 9) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
       if(!t) f.estado = 'A CONFIRMAR';
-      else if(f.estado === 'CONFIRMADO' && t.estado !== 'CONFIRMADO' && ADMINS.length && !isAdmin(who)) return fail(MSG_ADMIN);
+      else if(f.estado === 'CONFIRMADO' && t.estado !== 'CONFIRMADO' && !el('tk-clave').value.trim()) return fail('Escribí la palabra clave para confirmar la fecha.');
       setWho(who);
       if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast('Proyecto creado'); return; }
       var patch = {id:t.id}, n = 0;
       Object.keys(f).forEach(function(k){ var a = f[k], b = t[k]; if(k === 'responsable'){ a = toArr(a).join('|'); b = toArr(b).join('|'); } if(String(a || '') !== String(b || '')){ patch[k] = f[k]; n++; } });
       if(!n){ closePop(); return; }
-      saveTask(patch, false).catch(function(){}); closePop(); toast('Cambios guardados');
+      saveTask(patch, false, patch.estado === 'CONFIRMADO' ? {clave:el('tk-clave').value.trim()} : null).catch(function(){}); closePop(); toast('Cambios guardados');
     };
     if(t){
       el('tk-del').onclick = function(){
@@ -5270,7 +5272,7 @@ function openAreaForm(opts){
       '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
       '<label>Tarea<textarea id="tk-desc" class="tk-big" maxlength="3900" placeholder="Escribí la tarea. Los links (https://…) se vuelven clickeables.">' + esc(v.descripcion) + '</textarea></label>' +
       '<div class="tk-links" id="tk-links"></div>' +
-      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + (t || !needsAdmin(area) ? '' : ' disabled title="Las fechas nuevas entran siempre A CONFIRMAR"') + '>' + oEst + '</select>' + (t || !needsAdmin(area) ? '' : '<span class="tk-note">Las fechas nuevas entran siempre A CONFIRMAR. Solo el Administrador de Agenda puede confirmarlas.</span>') + '</label>' +
+      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + (t || !needsAdmin(area) ? '' : ' disabled title="Las fechas nuevas entran siempre A CONFIRMAR"') + '>' + oEst + '</select>' + '' + '</label>' +
       '<label>' + (t ? 'Modificada por' : 'Creada por') + '<input type="text" id="tk-who" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc(w0) + '"></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
@@ -5297,9 +5299,8 @@ function openAreaForm(opts){
       if(f.cierre && isoToSer(f.cierre) - isoToSer(f.limite) > 366) return fail('El rango es demasiado largo (máximo 1 año).');
       if(!titulo) return fail('Escribí el título.');
       if(!who) return fail(t ? 'Elegí quién hace el cambio.' : 'Elegí quién carga la tarea.');
-      if(TV && TV < 6) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
+      if(TV && TV < 9) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
       if(!t && needsAdmin(area)) f.estado = 'A CONFIRMAR';
-      else if(needsAdmin(area) && f.estado === 'CONFIRMADO' && (!t || t.estado !== 'CONFIRMADO') && ADMINS.length && !isAdmin(who)) return fail(MSG_ADMIN);
       setWho(who);
       if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast('Tarea creada'); return; }
       var patch = {id:t.id}, n = 0;
@@ -5318,15 +5319,15 @@ function openAreaForm(opts){
     try{ if(!t) el('tk-evento').focus({preventScroll:true}); }catch(x){}
   });
 }
-/* confirmar fechas: pide el nombre del Administrador de Agenda (el Apps Script lo vuelve a comprobar) */
-function askAdmin(go){
-  showPop('Confirmar fecha', '#eaf1fb', '#1f2d2d', '<p style="margin:0 0 .6rem">Solo el Administrador de Agenda puede confirmar fechas.</p><div class="tk-f"><label>Modificada por<input type="text" id="tk-adm" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre"></label><div class="tk-err" id="tk-adm-err"></div></div><div class="tk-btns" style="margin-top:1rem"><button type="button" class="cal-btn pri" id="tk-adm-ok">Confirmar</button><button type="button" class="cal-btn" id="tk-close">Cancelar</button></div>');
-  var i = document.getElementById('tk-adm'); try{ i.focus({preventScroll:true}); }catch(x){}
+/* confirmar una fecha de proyecto: pide nombre y palabra clave (la clave la comprueba el Apps Script) */
+function askClave(go){
+  showPop('Confirmar fecha', '#eaf1fb', '#1f2d2d', '<p style="margin:0 0 .6rem">Para confirmar una fecha de proyecto hace falta la palabra clave.</p><div class="tk-f"><label>Modificada por<input type="text" id="tk-adm" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre"></label><label>Palabra clave<input type="password" id="tk-clv" maxlength="40" autocomplete="off" placeholder="Palabra clave"></label><div class="tk-err" id="tk-adm-err"></div></div><div class="tk-btns" style="margin-top:1rem"><button type="button" class="cal-btn pri" id="tk-adm-ok">Confirmar</button><button type="button" class="cal-btn" id="tk-close">Cancelar</button></div>');
+  var i = document.getElementById('tk-adm'), c = document.getElementById('tk-clv'); try{ i.focus({preventScroll:true}); }catch(x){}
   document.getElementById('tk-adm-ok').onclick = function(){
-    var w = cleanName(i.value);
-    if(!w) { document.getElementById('tk-adm-err').textContent = 'Escribí tu nombre.'; return; }
-    if(ADMINS.length && !isAdmin(w)){ document.getElementById('tk-adm-err').textContent = MSG_ADMIN.replace(' Escribí su nombre en "Modificada por".', ''); return; }
-    setWho(w); closePop(); go();
+    var w = cleanName(i.value), k = c.value.trim();
+    if(!w){ document.getElementById('tk-adm-err').textContent = 'Escribí tu nombre.'; return; }
+    if(!k){ document.getElementById('tk-adm-err').textContent = 'Escribí la palabra clave.'; return; }
+    setWho(w); closePop(); go(k);
   };
 }
 /* menú rápido para cambiar el estado desde la etiqueta de la barra */
@@ -5344,8 +5345,8 @@ function openMenu(pill){
     var b = ev.target.closest && ev.target.closest('button[data-v]'); if(!b) return;
     ev.stopPropagation(); var v = b.getAttribute('data-v'); closeMenu();
     if(v === t.estado) return;
-    var go = function(){ saveTask({id:t.id, estado:v}, false).then(function(){ toast('Estado: ' + lab(ESTADOS, v)); }).catch(function(){}); };
-    if(v === 'CONFIRMADO' && needsAdmin(t.area) && !isAdmin(getWho())){ askAdmin(go); return; }      // confirmar una fecha: pide el nombre del Administrador de Agenda
+    var go = function(clave){ saveTask({id:t.id, estado:v}, false, clave ? {clave:clave} : null).then(function(){ toast('Estado: ' + lab(ESTADOS, v)); }).catch(function(){}); };
+    if(v === 'CONFIRMADO' && needsAdmin(t.area)){ askClave(go); return; }      // fecha de proyecto: pide la palabra clave
     go();
   };
 }
@@ -5712,7 +5713,8 @@ function mktPopOpen(r){
     d.addEventListener('click',ev=>{ if(ev.target===d||ev.target.closest('.cal-pop-x')) mktPopClose(); });
   }
   let h='<h3 id="mkt-pop-title" class="cal-pop-title">'+mktEsc(r.resp||'Actividad')+'</h3>'+(r.fechaSer!=null?'<div class="cal-pop-date">'+mktFmtFull(r.fechaSer)+'</div>':'')+'<dl class="cal-pop-fields">';
-  r.fields.forEach(f=>{ const v=String(f[1]), has=v.trim()!==''; const lb=({INFO:'Texto a publicar',NECESIDAD:'Título'})[String(f[0]).trim().toUpperCase()]||f[0]; h+='<div class="cal-pop-f"><dt>'+mktEsc(lb)+'</dt><dd class="'+(has?'':'vacio')+'">'+(has?(window.pbLinkify?window.pbLinkify(v):mktEsc(v)):'—')+'</dd></div>'; });
+  const _fl=r.fields.slice(); { const pi=_fl.findIndex(f=>String(f[0]).trim().toUpperCase()==='PROYECTO'); if(pi>=0){ const pf=_fl.splice(pi,1)[0]; const di=_fl.findIndex(f=>/^D[IÍ]A$/.test(String(f[0]).trim().toUpperCase())); _fl.splice(di>=0?di+1:0,0,pf); } }
+  _fl.forEach(f=>{ const v=String(f[1]), has=v.trim()!==''; const lb=({INFO:'Texto a publicar',NECESIDAD:'Título'})[String(f[0]).trim().toUpperCase()]||f[0]; h+='<div class="cal-pop-f"><dt>'+mktEsc(lb)+'</dt><dd class="'+(has?'':'vacio')+'">'+(has?(window.pbLinkify?window.pbLinkify(v):mktEsc(v)):'—')+'</dd></div>'; });
   document.getElementById('mkt-pop-body').innerHTML=h+'</dl>'+(MKT_APPS_SCRIPT_URL?'<div class="tk-btns" style="padding:1rem 0 .4rem"><button type="button" class="cal-btn pri" data-mkt-edit="'+MKT_DATA.indexOf(r)+'">✎ Editar tarea</button></div>':'');
   if(d.style.display==='none'){ d._y=window.pageYOffset; document.documentElement.classList.add('cal-pop-lock'); }
   d.style.display='flex';
@@ -6007,7 +6009,8 @@ function openForm(opts){
   var oEsp = '<option value="">Elegí el canal…</option>' + canales.map(function(c){ return '<option value="' + esc(c) + '"' + (nrm(c) === nrm(orig.espacio) && orig.espacio ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="__otro">Otro…</option>';
   var oDia = '<option value="">Elegí el día…</option>' + DIAS.map(function(d){ return '<option value="' + d + '"' + (d === orig.dia ? ' selected' : '') + '>' + d + '</option>'; }).join('');
   var html = '<div class="tk-f">' +
-    '<label>Fecha<input type="date" id="mf-fecha" value="' + esc(orig.fecha) + '"></label>' +
+    (r ? '<label>Fecha<input type="date" id="mf-fecha" value="' + esc(orig.fecha) + '"></label>' :
+      '<div class="tk-row"><label>Fecha de inicio<input type="date" id="mf-fecha" value="' + esc(orig.fecha) + '"></label><label>Fecha de finalización<input type="date" id="mf-fin"></label></div><div class="tk-info" style="margin-top:-.3rem">Para un solo día, dejá la finalización vacía. Si elegís un período, se crea una tarea por cada día (cada una se completa por separado).</div>') +
     '<div id="mf-dia-auto" class="tk-info" style="margin-top:-.3rem"></div>' +
     '<label id="mf-dia-box" style="display:none">Día de la semana (tarea semanal, se repite todas las semanas)<select id="mf-dia">' + oDia + '</select></label>' +
     '<div class="tk-lab">Proyecto (podés elegir más de uno)<div class="tk-dd"><button type="button" class="tk-dd-btn" id="mf-dd-btn" aria-expanded="false"><span id="mf-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -6071,11 +6074,18 @@ function openForm(opts){
     if(!f.fecha && !f.dia) return fail('Elegí una fecha (o el día de la semana si es una tarea semanal).');
     if(!f.necesidad) return fail('Escribí el título.');
     if(!r && !who) return fail('Escribí quién carga la tarea.');
-    var params, data;
+    var params, data, multi = null;
     if(!r){
       data = {fecha:f.fecha, proyecto:f.proyecto, resp:f.resp, horario:f.horario, espacio:f.espacio, necesidad:f.necesidad, info:f.info, notas:f.notas, creadaPor:who};
       if(!f.fecha) data.dia = f.dia;
       params = {action:'add', data:JSON.stringify(data)};
+      var fin = $('mf-fin') ? $('mf-fin').value : '';
+      if(fin && f.fecha){
+        if(fin < f.fecha) return fail('La fecha de finalización no puede ser anterior a la de inicio.');
+        var nd = Math.round((Date.parse(fin) - Date.parse(f.fecha)) / 864e5) + 1;
+        if(nd > 31) return fail('El período es demasiado largo (máximo 31 días).');
+        if(nd > 1){ multi = []; for(var q = 0; q < nd; q++){ var dd = Object.assign({}, data); dd.fecha = new Date(Date.parse(f.fecha) + q * 864e5).toISOString().slice(0, 10); multi.push({action:'add', data:JSON.stringify(dd)}); } }
+      }
     } else {
       data = {};
       if(f.fecha !== orig.fecha){ data.fecha = f.fecha; if(!f.fecha) data.dia = f.dia; }
@@ -6085,8 +6095,8 @@ function openForm(opts){
       params = {action:'update', row:sheetRow, n:nrm(orig.necesidad).toLowerCase().slice(0, 25), data:JSON.stringify(data)};
     }
     BUSY = true; var btn = $('mf-save'); btn.disabled = true; btn.textContent = 'Guardando…'; fail('');
-    call(params, 4).then(function(){
-      BUSY = false; closePop(); toast(r ? 'Cambios guardados en la planilla' : 'Tarea creada en la planilla');
+    (multi ? multi.reduce(function(p, pr){ return p.then(function(){ return call(pr, 4); }); }, Promise.resolve()) : call(params, 4)).then(function(){
+      BUSY = false; closePop(); toast(r ? 'Cambios guardados en la planilla' : (multi ? multi.length + ' tareas creadas en la planilla' : 'Tarea creada en la planilla'));
       return fetchMkt();
     }).catch(function(e){ BUSY = false; btn.disabled = false; btn.textContent = r ? 'Guardar cambios' : 'Crear tarea'; fail('No se pudo guardar: ' + (e && e.message || e)); });
   };
@@ -6494,8 +6504,9 @@ function openForm(opts){
   var origCat = SEL.join(', ');
   var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === orig.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
   var html = '<div class="tk-f">' +
-    '<label>Fecha<input type="date" id="pf-ini" value="' + esc(orig.inicio) + '"></label>' +
-    (orig.cierre ? '<div class="tk-info" style="margin-top:-.3rem">Esta tarea dura hasta el ' + esc(orig.cierre.split('-').reverse().join('/')) + '. Si cambiás la fecha, se mueve todo el período.</div>' : '') +
+    '<div class="tk-row"><label>Fecha de inicio<input type="date" id="pf-ini" value="' + esc(orig.inicio) + '"></label>' +
+    '<label>Fecha de finalización<input type="date" id="pf-cierre" value="' + esc(orig.cierre) + '"></label></div>' +
+    '<div class="tk-info" style="margin-top:-.3rem">Para un solo día, dejá la finalización vacía.</div>' +
     (window.pbDd ? window.pbDd.html(cats, api, 'Proyecto (podés elegir más de uno)') : '') +
     '<label>Título<input type="text" id="pf-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(orig.evento) + '"></label>' +
     '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
@@ -6529,9 +6540,10 @@ function openForm(opts){
     if(BUSY) return;
     if(window.pbPeople) window.pbPeople.add(PP);      // lo que quedó escrito sin Enter también cuenta
     var who = $('pf-who') ? $('pf-who').value.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
-    var f = {inicio:$('pf-ini').value, cierre:orig.cierre, evento:$('pf-evento').value.trim(), tarea:$('pf-tarea').value.trim(), categoria:SEL.join(', '), estado:$('pf-est').value, responsable:PP.resp.join(', ')};
-    if(!f.inicio) return fail('Elegí la fecha.');
-    if(r && orig.cierre && f.inicio !== orig.inicio){ var dl = (Date.parse(f.inicio) - Date.parse(orig.inicio)) / 864e5; f.cierre = iso(Date.parse(orig.cierre) + dl * 864e5); }      // mueve el período completo
+    var f = {inicio:$('pf-ini').value, cierre:$('pf-cierre').value, evento:$('pf-evento').value.trim(), tarea:$('pf-tarea').value.trim(), categoria:SEL.join(', '), estado:$('pf-est').value, responsable:PP.resp.join(', ')};
+    if(!f.inicio) return fail('Elegí la fecha de inicio.');
+    if(f.cierre && f.cierre < f.inicio) return fail('La fecha de finalización no puede ser anterior a la de inicio.');
+    if(f.cierre && (Date.parse(f.cierre) - Date.parse(f.inicio)) / 864e5 > 366) return fail('El rango es demasiado largo (máximo 1 año).');
     if(!f.evento) return fail('Escribí el título.');
     if(!f.tarea) return fail('Escribí la tarea.');
     if(!f.categoria) return fail('Elegí al menos un proyecto.');
@@ -6540,7 +6552,7 @@ function openForm(opts){
     if(!r) data.creadaPor = who;
     if(r){
       data = {};
-      if(f.inicio !== orig.inicio){ data.inicio = f.inicio; data.cierre = f.cierre; }
+      if(f.inicio !== orig.inicio || f.cierre !== orig.cierre){ data.inicio = f.inicio; data.cierre = f.cierre; }
       if(f.evento !== orig.evento) data.evento = f.evento;
       if(f.tarea !== orig.tarea) data.tarea = f.tarea;
       if(f.categoria !== origCat) data.categoria = f.categoria;
