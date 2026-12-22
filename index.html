@@ -358,6 +358,9 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-ad-it.on{background:var(--cal-title);color:#fff}
 .cal-ad-it.on em{visibility:visible}
 .cal-ad-it.sep{margin-top:.35rem}
+.cal-ach{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--cal-title);border:1.5px solid var(--cal-title);border-radius:8px;padding:.42rem .7rem;cursor:pointer;display:inline-flex;align-items:center;gap:.55rem}
+.cal-ach b{font-size:11px;opacity:.8}
+.cal-ach:hover b{opacity:1}
 .cal-card-ar,.ev-ar{font-weight:800;text-transform:uppercase;letter-spacing:.05em;display:block}
 .cal-card-ar{font-size:13.5px;color:#1f2d2d}
 .cal-card-pj{font-size:11px;font-weight:600;color:#4a5a6a;text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
@@ -442,7 +445,7 @@ html.cal-pop-lock body{overflow:hidden}
   .cal-pills{gap:.3rem;margin-bottom:0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:.4rem;align-items:center;scrollbar-width:none}
   .cal-pills::-webkit-scrollbar{display:none}
   .cal-pills .cal-pill,.cal-pills .cal-row-lab{flex:0 0 auto}
-  .cal-areas{margin:.4rem 0 .3rem;padding:.4rem .5rem;gap:.4rem;flex-wrap:nowrap}
+  .cal-areas{margin:.4rem 0 .3rem;padding:.4rem .5rem;gap:.4rem;flex-wrap:wrap}
   .cal-areas .cal-row-lab{display:none}
   .cal-area-sel{min-width:0;flex:1 1 auto;font-size:11.5px}
   .cal-ad{flex:1 1 auto}.cal-ad-btn{min-width:0;width:100%;font-size:11.5px}
@@ -1067,7 +1070,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BO</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BP</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4291,7 +4294,7 @@ var DEFAULT_COLORS = {'EVENTO':['#c5e0f4','#2254a3'],'WORKSHOP':['#553682','#e2d
   'RETIRO':['#e3d0f0','#553682'],'AGENDA GENERAL':['#fbe5a9','#453924'],'ESPECIAL':['#e9e8e8','#1f1f1f'],
   /* colores definidos en la hoja de referencia (tomados de las manchas de la foto) — no modificar */
   'CICLOS':['#353231','#ffffff'],'SEMILLERO':['#c69d13','#1b1b1b'],'MINI APRENDER JUGANDO':['#618929','#ffffff'],'APRENDER JUGANDO':['#18624a','#ffffff'],
-  'TRIBUS':['#30a6bf','#1b1b1b'],'ADULTOS TALLERES':['#19295c','#ffffff'],'EVENTOS':['#353058','#ffffff'],'EXPERIENCIA PORTAL':['#bf537e','#ffffff'],
+  'TRIBUS':['#30a6bf','#1b1b1b'],'ADULTOS TALLERES':['#2f6fe0','#ffffff'],'EVENTOS':['#6b2d91','#ffffff'],'EXPERIENCIA PORTAL':['#bf537e','#ffffff'],
   'COFRE':['#c56822','#1b1b1b'],'QUINCHO':['#a72a3f','#ffffff'],'TIERRA':['#4c3437','#ffffff'],'LICENCIA':['#8a6fc4','#ffffff'],
   /* secciones que se suman: color propio, distinto de toda la paleta de la hoja */
   'MKT & COMUNICACION':['#5f6c7b','#ffffff'],'PRODUCCION AGENDA':['#d6cdbb','#2c2a24'],
@@ -4511,7 +4514,7 @@ function buildMktLayer(){
   (data || []).forEach(function(r, i){
     if(!r || r.fechaSer == null) return;
     var row = map[i], need = String(r.necesidad || ''), fields = (r.fields || []).filter(function(f){ return String(f[0]).trim().toUpperCase() !== 'NOTIFICADO'; });
-    out.push({key:'mkt:' + row, mkt:true, layer:'mkt', row:row, fields:fields, need:need, s:r.fechaSer, e:r.fechaSer, name:need.trim() || String(r.resp || '').trim() || 'Tarea',
+    out.push({key:'mkt:' + row, mkt:true, layer:'mkt', row:row, fields:fields, need:need, s:r.fechaSer, e:r.fechaSer, name:need.trim() || String(r.resp || '').trim() || 'Tarea', mi:i,
       cat:MKT_CAT, cats:[MKT_CAT], catLabel:'MKT & COMUNICACIÓN', topLabel:'MKT & COMUNICACIÓN', est:'', kind:'ok', desc:'', lugar:r.espacio || '', resp:r.resp || '', hora:r.horario || '',
       projs:projsOfFields(r.fields), done:!!r.completado, por:r.completadoPor || '', canOk:true, cardDesc:[r.resp, r.horario, r.espacio].filter(function(x){ return String(x || '').trim(); }).join(' · ')});
   });
@@ -4670,12 +4673,13 @@ function render(){
       var on = FILTERS.indexOf(c.k) >= 0, dim = FILTERS.length && !on;
       return '<button class="cal-pill proj' + (on ? ' on' : '') + (dim ? ' dim' : '') + '" style="background:' + catColor(c.k) + ';color:' + catFg(c.k) + '" data-cat="' + esc(c.k) + '" aria-pressed="' + on + '">' + esc(c.label || c.k) + '</button>'; }).join('') +
     '<button type="button" class="cal-pill cal-pill-add" id="tk-new" title="Crear una fecha asociada a un proyecto">+ Fecha de proyecto</button>';
-  var aTxt = AREA === '__all' ? 'Todas las áreas' : (AREA === '__none' ? 'Áreas vacías' : (AREA === 'sel' && ASEL.length ? AREAS.filter(function(k){ return ASEL.indexOf(k) >= 0; }).map(function(k){ return LABELS[k] || k; }).join(' · ') : 'Seleccionar área'));
+  var aTxt = AREA === '__all' ? 'Todas las áreas' : (AREA === '__none' ? 'Áreas vacías' : 'Seleccionar área');
+  var aChips = AREA === 'sel' ? AREAS.filter(function(k){ return ASEL.indexOf(k) >= 0; }).map(function(k){ return '<button type="button" class="cal-ach" data-a-rm="' + esc(k) + '" title="Quitar esta área">' + esc(LABELS[k] || k) + '<b>✕</b></button>'; }).join('') : '';
   var aIt = function(v, t, on, cls){ return '<button type="button" class="cal-ad-it' + (cls || '') + (on ? ' on' : '') + '" data-a="' + esc(v) + '" role="menuitemcheckbox" aria-checked="' + !!on + '">' + esc(t) + '<em>✓</em></button>'; };
   el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span><div class="cal-ad"><button type="button" class="cal-ad-btn' + (AREA ? ' on' : '') + '" id="cal-ad-btn" aria-label="Seleccionar área" aria-haspopup="true" aria-expanded="' + AOPEN + '"><span>' + esc(aTxt) + '</span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<div class="cal-ad-panel" id="cal-ad-panel" role="menu"' + (AOPEN ? '' : ' style="display:none"') + '>' +
     AREAS.map(function(k){ return aIt(k, LABELS[k] || k, AREA === 'sel' && ASEL.indexOf(k) >= 0); }).join('') +
-    aIt('__all', 'Ver todas las áreas', AREA === '__all', ' sep') + aIt('__none', 'Áreas vacías', AREA === '__none') + '</div></div>' +
+    aIt('__all', 'Ver todas las áreas', AREA === '__all', ' sep') + aIt('__none', 'Áreas vacías', AREA === '__none') + '</div></div>' + aChips +
     (AREA === 'sel' && ASEL.length === 1 ? '<button type="button" class="cal-btn cal-area-new" id="cal-area-new">+ Nueva tarea</button>' : '');
   el('cal-legend').innerHTML = cats.concat(AREAS.map(function(k){ return {k:k, label:LABELS[k] || k}; }).filter(function(c){ return c.k !== 'AGENDA'; }).concat([{k:'PRODUCCION AGENDA', label:'PRODUCCIÓN AGENDA'}])).map(function(c){ return '<span class="lg-c" style="background:' + catColor(c.k) + ';color:' + catFg(c.k) + '"><i></i>' + esc(c.label || c.k) + '</span>'; }).join('') +
     '<span><i style="background:#fff;border-style:dashed"></i>A confirmar</span><span><i style="background:repeating-linear-gradient(135deg,#ddd 0 3px,#fff 3px 6px)"></i>Cancelado</span>';
@@ -4753,6 +4757,7 @@ function fillPop(e){
   });
   h += '</dl>';
   if(e.layer && e.canOk) h += '<div class="cal-pop-ok"><button type="button" class="cal-ok' + (e.done ? ' done' : '') + '" data-ok="' + esc(e.key) + '">' + (e.done ? '✓ Completado · deshacer' : 'Completar') + '</button>' + (e.done && e.por ? '<span class="cal-card-por">✓ Completó: ' + esc(e.por) + '</span>' : '') + '</div>';
+  if(e.mkt && e.mi != null && typeof MKT_APPS_SCRIPT_URL !== 'undefined' && MKT_APPS_SCRIPT_URL) h += '<div class="cal-pop-ok" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="cal-btn pri" data-mkt-edit="' + e.mi + '">Editar</button><button type="button" class="cal-btn del" data-mkt-del="' + e.mi + '">Eliminar</button></div>';
   document.getElementById('cal-pop-body').innerHTML = h;
   document.getElementById('cal-pop-body').scrollTop = 0;
 }
@@ -4842,6 +4847,8 @@ document.addEventListener('click', function(ev){
 document.addEventListener('click', function(ev){      // desplegable de ÁREAS (selección múltiple)
   var t = ev.target, btn = t.closest && t.closest('#cal-ad-btn');
   if(btn){ AOPEN = !AOPEN; render(); return; }
+  var rm = t.closest && t.closest('.cal-ach');
+  if(rm){ var k0 = rm.getAttribute('data-a-rm'), i0 = ASEL.indexOf(k0); if(i0 >= 0) ASEL.splice(i0, 1); if(!ASEL.length) AREA = ''; render(); return; }
   var it = t.closest && t.closest('#cal-ad-panel .cal-ad-it');
   if(it){
     var v = it.getAttribute('data-a');
@@ -6051,6 +6058,7 @@ function openForm(opts){
       BUSY = false; closePop(); toast('Tarea eliminada de la planilla'); return fetchMkt();
     }).catch(function(e){ BUSY = false; b.disabled = false; b.classList.remove('sure'); b.textContent = 'Eliminar'; $('mf-err').textContent = 'No se pudo eliminar: ' + (e && e.message || e); });
   };
+  if(r && opts.del) $('mf-del').click();      // desde el pop-up del calendario: abre directo en el paso "¿Seguro?"
   function fail(m){ $('mf-err').textContent = m; }
   $('mf-save').onclick = function(){
     if(BUSY) return;
@@ -6091,7 +6099,9 @@ document.addEventListener('click', function(ev){
   if(add){ ev.preventDefault(); ev.stopPropagation(); openForm({fecha:add.getAttribute('data-d')}); return; }
   if(tg.closest('#mf-new')){ openForm({fecha:todayIso()}); return; }
   var ed = tg.closest('[data-mkt-edit]');
-  if(ed){ var i = +ed.getAttribute('data-mkt-edit'); try{ mktPopClose(); }catch(e){} openForm({i:i}); }
+  if(ed){ var i = +ed.getAttribute('data-mkt-edit'); try{ mktPopClose(); }catch(e){} try{ var cp = document.getElementById('cal-pop-x'); if(cp && ed.closest('#cal-pop')) cp.click(); }catch(e){} openForm({i:i}); return; }
+  var dl = tg.closest('[data-mkt-del]');
+  if(dl){ var j = +dl.getAttribute('data-mkt-del'); try{ var cp2 = document.getElementById('cal-pop-x'); if(cp2) cp2.click(); }catch(e){} openForm({i:j, del:true}); }
 }, true);
 
 function mount(){
