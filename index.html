@@ -332,7 +332,7 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-pill{font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:#fff;color:var(--text2);border-radius:999px;padding:.3rem .8rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
 .cal-row-lab{flex:0 0 100%;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6a7a7a;margin:.1rem 0 -.1rem}
 .cal-pills{padding-bottom:.55rem;border-bottom:1px dashed #cfdcec}
-@media(min-width:701px){.cal-pills{flex-wrap:nowrap;align-items:center;gap:.2rem;overflow-x:auto;scrollbar-width:none}.cal-pills::-webkit-scrollbar{display:none}.cal-pills{flex-wrap:wrap}.cal-pills .cal-row-lab{flex:0 0 100%}.cal-pills .cal-pill{flex:0 0 auto;white-space:nowrap;font-size:10.5px;padding:.26rem .27rem;line-height:1.2}.cal-pills .cal-pill-view,.cal-pills .cal-pill-add{font-size:10px;letter-spacing:0}}
+@media(min-width:701px){.cal-pills{flex-wrap:nowrap;align-items:center;gap:.2rem;overflow-x:auto;scrollbar-width:none}.cal-pills::-webkit-scrollbar{display:none}.cal-pills{flex-wrap:wrap}.cal-pills .cal-row-lab{flex:0 0 100%}.cal-pills .cal-pill{flex:1 1 auto;justify-content:center;text-align:center;white-space:nowrap;font-size:10.5px;padding:.26rem .27rem;line-height:1.2}.cal-pills .cal-pill-view,.cal-pills .cal-pill-add{font-size:10px;letter-spacing:0}}
 .cal-areas{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.55rem 0 .8rem;padding:.55rem .7rem;background:#f1f6fc;border:1.5px solid #cfdcec;border-radius:10px}
 .cal-areas .cal-row-lab{flex:0 0 auto;margin:0}
 .cal-area-sel{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cal-title);border:1.5px solid var(--cal-line);border-radius:8px;background:#fff;padding:.42rem .6rem;min-width:210px;cursor:pointer}
@@ -1070,7 +1070,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BP</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BQ</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4668,7 +4668,7 @@ function render(){
   var todosOn = PMODE === 'all' && !FILTERS.length, vaciosOn = PMODE === 'none';
   el('cal-pills').innerHTML = '<span class="cal-row-lab">Proyectos</span>' +
     '<button class="cal-pill cal-pill-view' + (todosOn ? ' on' : '') + '" data-cat="" aria-pressed="' + todosOn + '">Todos</button>' +
-    '<button class="cal-pill cal-pill-view' + (vaciosOn ? ' on' : '') + '" data-cat="__none" aria-pressed="' + vaciosOn + '" title="Varios: calendario sin tareas de proyectos (solo es un filtro visual: no borra nada)">Varios</button>' +
+    '<button class="cal-pill cal-pill-view' + (vaciosOn ? ' on' : '') + '" data-cat="__none" aria-pressed="' + vaciosOn + '" title="Vacíos: calendario sin tareas de proyectos (solo es un filtro visual: no borra nada)">Vacíos</button>' +
     cats.map(function(c){      // el color del proyecto rellena todo el botón
       var on = FILTERS.indexOf(c.k) >= 0, dim = FILTERS.length && !on;
       return '<button class="cal-pill proj' + (on ? ' on' : '') + (dim ? ' dim' : '') + '" style="background:' + catColor(c.k) + ';color:' + catFg(c.k) + '" data-cat="' + esc(c.k) + '" aria-pressed="' + on + '">' + esc(c.label || c.k) + '</button>'; }).join('') +
