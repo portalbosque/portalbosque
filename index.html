@@ -328,10 +328,11 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-head{text-align:center;margin:.2rem 0 .9rem;color:var(--cal-title)}
 .cal-title{font-size:clamp(26px,5vw,44px);font-weight:800;letter-spacing:.14em;line-height:1.05;text-transform:uppercase}
 .cal-sub{font-size:clamp(12px,2vw,16px);letter-spacing:.3em;text-transform:uppercase;margin-top:.3rem;opacity:.85}
-.cal-pills{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
+.cal-pills{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.8rem}
 .cal-pill{font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:#fff;color:var(--text2);border-radius:999px;padding:.3rem .8rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
 .cal-row-lab{flex:0 0 100%;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6a7a7a;margin:.1rem 0 -.1rem}
 .cal-pills{padding-bottom:.55rem;border-bottom:1px dashed #cfdcec}
+@media(min-width:701px){.cal-pills{flex-wrap:nowrap;align-items:center;gap:.2rem;overflow-x:auto;scrollbar-width:none}.cal-pills::-webkit-scrollbar{display:none}.cal-pills{flex-wrap:wrap}.cal-pills .cal-row-lab{flex:0 0 100%}.cal-pills .cal-pill{flex:0 0 auto;white-space:nowrap;font-size:10.5px;padding:.26rem .27rem;line-height:1.2}.cal-pills .cal-pill-view,.cal-pills .cal-pill-add{font-size:10px;letter-spacing:0}}
 .cal-areas{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.55rem 0 .8rem;padding:.55rem .7rem;background:#f1f6fc;border:1.5px solid #cfdcec;border-radius:10px}
 .cal-areas .cal-row-lab{flex:0 0 auto;margin:0}
 .cal-area-sel{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cal-title);border:1.5px solid var(--cal-line);border-radius:8px;background:#fff;padding:.42rem .6rem;min-width:210px;cursor:pointer}
@@ -351,13 +352,12 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-ad{position:relative;flex:0 1 auto}
 .cal-ad-btn{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cal-title);border:1.5px solid var(--cal-line);border-radius:8px;background:#fff;padding:.42rem .6rem;min-width:210px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.6rem;text-align:left}
 .cal-ad-btn.on{background:var(--cal-title);border-color:var(--cal-title);color:#fff}
-.cal-ad-panel{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;width:max-content;max-width:86vw;background:#fff;border:1.5px solid var(--cal-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}
-.cal-ad-it{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;width:100%;border:none;border-bottom:1px solid #eef2f2;background:#fff;color:var(--cal-title);padding:.55rem .8rem;cursor:pointer;text-align:left}
+.cal-ad-panel{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;width:max-content;max-width:86vw;background:#f1f6fc;border:1.5px solid var(--cal-line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:.45rem;display:flex;flex-direction:column;gap:.4rem}
+.cal-ad-it{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;width:100%;border:1.5px solid var(--cal-line);border-radius:8px;background:#fff;color:var(--cal-title);padding:.5rem .8rem;cursor:pointer;text-align:left}
 .cal-ad-it em{font-style:normal;margin-left:auto;visibility:hidden}
 .cal-ad-it.on{background:var(--cal-title);color:#fff}
 .cal-ad-it.on em{visibility:visible}
-.cal-ad-it.sep{border-top:2px solid #cfdcec}
-.cal-ad-it:last-child{border-bottom:none}
+.cal-ad-it.sep{margin-top:.35rem}
 .cal-card-ar,.ev-ar{font-weight:800;text-transform:uppercase;letter-spacing:.05em;display:block}
 .cal-card-ar{font-size:13.5px;color:#1f2d2d}
 .cal-card-pj{font-size:11px;font-weight:600;color:#4a5a6a;text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
@@ -1067,7 +1067,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BN</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BO</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4664,8 +4664,8 @@ function render(){
   FILTERS = FILTERS.filter(function(k){ return cats.some(function(c){ return c.k === k; }); });   // multi-selección de proyectos
   var todosOn = PMODE === 'all' && !FILTERS.length, vaciosOn = PMODE === 'none';
   el('cal-pills').innerHTML = '<span class="cal-row-lab">Proyectos</span>' +
-    '<button class="cal-pill cal-pill-view' + (todosOn ? ' on' : '') + '" data-cat="" aria-pressed="' + todosOn + '">Proyectos todos</button>' +
-    '<button class="cal-pill cal-pill-view' + (vaciosOn ? ' on' : '') + '" data-cat="__none" aria-pressed="' + vaciosOn + '" title="Calendario sin tareas de proyectos (solo es un filtro visual: no borra nada)">Proyectos vacíos</button>' +
+    '<button class="cal-pill cal-pill-view' + (todosOn ? ' on' : '') + '" data-cat="" aria-pressed="' + todosOn + '">Todos</button>' +
+    '<button class="cal-pill cal-pill-view' + (vaciosOn ? ' on' : '') + '" data-cat="__none" aria-pressed="' + vaciosOn + '" title="Varios: calendario sin tareas de proyectos (solo es un filtro visual: no borra nada)">Varios</button>' +
     cats.map(function(c){      // el color del proyecto rellena todo el botón
       var on = FILTERS.indexOf(c.k) >= 0, dim = FILTERS.length && !on;
       return '<button class="cal-pill proj' + (on ? ' on' : '') + (dim ? ' dim' : '') + '" style="background:' + catColor(c.k) + ';color:' + catFg(c.k) + '" data-cat="' + esc(c.k) + '" aria-pressed="' + on + '">' + esc(c.label || c.k) + '</button>'; }).join('') +
@@ -4975,7 +4975,7 @@ var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgen
 var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0, ADMINS = [];      // ADMINS: Administradores de Agenda (los define el Apps Script)
 function nn(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
 function isAdmin(w){ var q = nn(w); return !!q && ADMINS.some(function(a){ return nn(a) === q; }); }
-function needsAdmin(area){ return nn(area) !== 'AGENDA'; }      // las tareas del área AGENDA están exentas
+function needsAdmin(area){ return !nn(area); }      // solo las fechas de proyecto (sin área) requieren al Administrador; las tareas de cualquier área las confirma cualquiera
 var MSG_ADMIN = 'Solo el Administrador de Agenda puede confirmar fechas. Escribí su nombre en "Modificada por".';
 var CUR_WHO = '';      // el nombre NO se recuerda: cada formulario arranca vacío (solo se usa en esta sesión para el historial de cambios rápidos)
 try{ localStorage.removeItem('nucleo_who'); }catch(x){}      // borra el nombre que versiones anteriores guardaban en el navegador
@@ -5255,7 +5255,9 @@ function openAreaForm(opts){
     var P = {resp:toArr(v.responsable)}, w0 = '';
     var info = t ? 'Creada por <b>' + esc(t.creadaPor || 'sin registrar') + '</b> el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc((t.actualizadaPor ? t.actualizadaPor + ' · ' : '') + fmtStamp(t.actualizada)) : '') : '';
     var html = '<div class="tk-f">' +
-      '<label>Fecha<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
+      '<div class="tk-row"><label>Fecha de inicio<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
+      '<label>Fecha de finalización<input type="date" id="tk-cierre" value="' + esc(v.cierre) + '"></label></div>' +
+      '<div class="tk-info" style="margin-top:-.3rem">Para un solo día, dejá la finalización vacía. Si dura varios días, se ve día por día en el calendario.</div>' +
       ddHtml(cats, C, 'Proyecto (podés elegir más de uno)') +
       '<label>Título<input type="text" id="tk-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(v.evento || v.titulo) + '"></label>' +
       '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
@@ -5274,6 +5276,7 @@ function openAreaForm(opts){
     bindDd(SEL, cats, head);
     function paintLinks(){ el('tk-links').innerHTML = linksHtml(el('tk-desc').value); }
     el('tk-desc').oninput = paintLinks; paintLinks();
+    el('tk-limite').onchange = function(){ var c = el('tk-cierre'); if(c.value && c.value < this.value) c.value = this.value; };
     el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
     paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)');
     function fail(m){ el('tk-err').textContent = m; }
@@ -5281,8 +5284,10 @@ function openAreaForm(opts){
     el('tk-save').onclick = function(){
       addTyped('resp', P);
       var titulo = el('tk-evento').value.trim(), who = whoVal();
-      var f = {limite:el('tk-limite').value, evento:titulo, titulo:titulo, descripcion:el('tk-desc').value, categoria:SEL.join(', '), responsable:P.resp.slice(), estado:el('tk-est').value, area:area};
-      if(!f.limite) return fail('Elegí la fecha.');
+      var f = {limite:el('tk-limite').value, cierre:el('tk-cierre').value, evento:titulo, titulo:titulo, descripcion:el('tk-desc').value, categoria:SEL.join(', '), responsable:P.resp.slice(), estado:el('tk-est').value, area:area};
+      if(!f.limite) return fail('Elegí la fecha de inicio.');
+      if(f.cierre && f.cierre < f.limite) return fail('La fecha de finalización no puede ser anterior a la de inicio.');
+      if(f.cierre && isoToSer(f.cierre) - isoToSer(f.limite) > 366) return fail('El rango es demasiado largo (máximo 1 año).');
       if(!titulo) return fail('Escribí el título.');
       if(!who) return fail(t ? 'Elegí quién hace el cambio.' : 'Elegí quién carga la tarea.');
       if(TV && TV < 6) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
