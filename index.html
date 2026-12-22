@@ -341,8 +341,11 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-pill.cal-pill-add{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:11.5px;border:1.5px solid var(--cal-accent);color:#3f6f1f;background:#f3f8e8}
 .cal-pill.cal-pill-add:hover{background:var(--cal-accent);color:#fff}
 .cal-pill.cal-pill-view{font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:11.5px;border-color:var(--cal-title);color:var(--cal-title)}
-.cal-pill.cal-pill-view.on{background:var(--cal-title);color:#fff}
+.cal-pill.cal-pill-view{background:#fff;border-style:dashed}
+.cal-pill.cal-pill-view.on{background:#8cb83c;border-color:#3a4f4f;border-style:solid;color:#1f2d2d}
 .cal-pill.cal-pill-view.on::before{content:none!important}
+.cal-pill.cal-pill-view[data-cat=""]{background:#c6e03a;border:1.5px solid #5f7d00;border-style:solid;color:#1f2d2d}
+.cal-pill.cal-pill-view[data-cat=""].on{background:#c6e03a;box-shadow:0 0 0 2px #fff,0 0 0 4px #1f2d2d}
 .cal-pill i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25)}
 .cal-pill.proj{border-color:transparent}
 .cal-pill.proj.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1f2d2d}
@@ -1070,7 +1073,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BT</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BV</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4295,7 +4298,7 @@ var DEFAULT_COLORS = {'EVENTO':['#c5e0f4','#2254a3'],'WORKSHOP':['#553682','#e2d
   /* colores definidos en la hoja de referencia (tomados de las manchas de la foto) — no modificar */
   'CICLOS':['#353231','#ffffff'],'SEMILLERO':['#c69d13','#1b1b1b'],'MINI APRENDER JUGANDO':['#618929','#ffffff'],'APRENDER JUGANDO':['#18624a','#ffffff'],
   'TRIBUS':['#30a6bf','#1b1b1b'],'ADULTOS TALLERES':['#2f6fe0','#ffffff'],'EVENTOS':['#6b2d91','#ffffff'],'EXPERIENCIA PORTAL':['#bf537e','#ffffff'],
-  'COFRE':['#c56822','#1b1b1b'],'QUINCHO':['#a72a3f','#ffffff'],'TIERRA':['#4c3437','#ffffff'],'LICENCIA':['#8a6fc4','#ffffff'],
+  'COFRE':['#c56822','#1b1b1b'],'QUINCHO':['#a72a3f','#ffffff'],'TIERRA':['#7b4a2e','#ffffff'],'LICENCIA':['#8a6fc4','#ffffff'],
   /* secciones que se suman: color propio, distinto de toda la paleta de la hoja */
   'MKT & COMUNICACION':['#5f6c7b','#ffffff'],'PRODUCCION AGENDA':['#d6cdbb','#2c2a24'],
   /* áreas (tareas sin proyecto) */
@@ -4636,6 +4639,10 @@ function needHtml(e){ return e.need && String(e.need).trim() ? '<span class="cal
 function evBody(e, cl, cr, first){       // contenido de cada actividad (barra o ítem de lista)
   if(e.layer) return cardHtml(e);
   if(e.task && e.areaTxt) return '<span class="ev-ar">' + esc(e.areaTxt) + '</span>' + (e.projTxt ? '<span class="ev-pj">' + esc(e.projTxt) + '</span>' : '') + '<b>' + (cl ? '◂ ' : '') + esc(e.name) + (cr ? ' ▸' : '') + '</b><span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '" data-tk-est="' + esc(e.taskId) + '" title="Tocá para cambiar el estado">' + esc(e.estTxt) + '</span>' + metaLines(e, first);
+  if(e.task && !e.areaTxt){      // fecha de proyecto: solo el TÍTULO (el detalle completo está al abrirla). Solo se ve el estado mientras está A CONFIRMAR (o CANCELADO)
+    var showSt = /^(A CONFIRMAR|CANCELADO)$/.test(String(e.estCode));
+    return '<b>' + (cl ? '◂ ' : '') + esc(e.name) + (cr ? ' ▸' : '') + '</b>' + (showSt ? '<span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '" data-tk-est="' + esc(e.taskId) + '" title="Tocá para cambiar el estado">' + esc(e.estTxt) + '</span>' : '');
+  }
   if(e.task) return '<b>' + (cl ? '◂ ' : '') + esc(e.name) + (cr ? ' ▸' : '') + '</b><span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '" data-tk-est="' + esc(e.taskId) + '" title="Tocá para cambiar el estado">' + esc(e.estTxt) + '</span>' + metaLines(e, first);
   if(e.mkt){       // MKT: la NECESIDAD es el contenido; si está vacía se muestran responsable y horario reales de la fila
     var alt = [e.resp, e.hora].filter(function(x){ return String(x).trim(); }).join(' · ');
@@ -4725,7 +4732,7 @@ function render(){
     lh += '<div class="cal-li-day' + (dd === today ? ' today' : '') + '">' + names[dowMon(dd)] + ' ' + od.d + (dd === today ? ' <em>HOY</em>' : '') + '</div>';
     todays.forEach(function(e){
       var multi = e.e > e.s ? '<small>Día ' + (dd - e.s + 1) + ' de ' + (e.e - e.s + 1) + '</small>' : '';
-      lh += '<div class="cal-li ' + (e.layer ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + (e.layer ? cardStyle(e) : 'background:' + catColor(e.cat) + ';color:' + catFg(e.cat)) + '">' + (e.layer ? cardHtml(e, multi) : (e.mkt || (e.task && e.areaTxt)) ? evBody(e, false, false, false) + multi : '<b>' + nameHtml(e) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
+      lh += '<div class="cal-li ' + (e.layer ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + (e.layer ? cardStyle(e) : 'background:' + catColor(e.cat) + ';color:' + catFg(e.cat)) + '">' + (e.layer ? cardHtml(e, multi) : (e.mkt || e.task) ? evBody(e, false, false, false) + multi : '<b>' + nameHtml(e) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
     });
   }
   el('cal-list').innerHTML = lh;
