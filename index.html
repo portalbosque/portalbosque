@@ -332,7 +332,7 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-pill{font:inherit;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:#fff;color:var(--text2);border-radius:999px;padding:.3rem .8rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
 .cal-row-lab{flex:0 0 100%;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6a7a7a;margin:.1rem 0 -.1rem}
 .cal-pills{padding-bottom:.55rem;border-bottom:1px dashed #cfdcec}
-@media(min-width:701px){.cal-pills{flex-wrap:nowrap;align-items:center;gap:.3rem;padding-top:.3rem;overflow:visible}.cal-pills::-webkit-scrollbar{display:none}.cal-pills{flex-wrap:wrap}.cal-pills .cal-row-lab{flex:0 0 100%;margin-bottom:.3rem}.cal-pills .cal-pill{flex:1 1 auto;justify-content:center;text-align:center;white-space:nowrap;font-size:10.5px;padding:.26rem .19rem;line-height:1.2}.cal-pills .cal-pill-view,.cal-pills .cal-pill-add{font-size:10px;letter-spacing:0}}
+@media(min-width:701px){.cal-pills{flex-wrap:nowrap;align-items:center;gap:.3rem;padding-top:.3rem;overflow:visible}.cal-pills::-webkit-scrollbar{display:none}.cal-pills{flex-wrap:wrap}.cal-pills .cal-row-lab{flex:0 0 100%;margin-bottom:.3rem}.cal-pills .cal-pill{flex:1 1 auto;justify-content:center;text-align:center;white-space:nowrap;font-size:10.5px;padding:.26rem .17rem;line-height:1.2}.cal-pills .cal-pill-view,.cal-pills .cal-pill-add{font-size:10px;letter-spacing:0}}
 .cal-areas{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.55rem 0 .8rem;padding:.55rem .7rem;background:#f1f6fc;border:1.5px solid #cfdcec;border-radius:10px}
 .cal-areas .cal-row-lab{flex:0 0 auto;margin:0}
 .cal-area-sel{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cal-title);border:1.5px solid var(--cal-line);border-radius:8px;background:#fff;padding:.42rem .6rem;min-width:210px;cursor:pointer}
@@ -341,15 +341,12 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-pill.cal-pill-add{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:11.5px;border:1.5px solid var(--cal-accent);color:#3f6f1f;background:#f3f8e8}
 .cal-pill.cal-pill-add:hover{background:var(--cal-accent);color:#fff}
 .cal-pill.cal-pill-view{font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:11.5px;border-color:var(--cal-title);color:var(--cal-title)}
-.cal-pill.cal-pill-view{background:#fff;border-style:dashed}
-.cal-pill.cal-pill-view.on{background:#8cb83c;border-color:#3a4f4f;border-style:solid;color:#1f2d2d}
-.cal-pill.cal-pill-view.on::before{content:none!important}
-.cal-pill.cal-pill-view[data-cat=""]{background:#c6e03a;border:1.5px solid #5f7d00;border-style:solid;color:#1f2d2d}
-.cal-pill.cal-pill-view[data-cat=""].on{background:#c6e03a;box-shadow:0 0 0 2.5px #1f2d2d}
+.cal-pill.cal-pill-view{background:#fff;border:1.5px solid #000;color:#000}
+.cal-pill.cal-pill-view.on{background:#fff;border:1.5px solid #000;color:#000;box-shadow:0 0 0 1.5px #fff,0 0 0 3px #000}
+.cal-pill.cal-pill-view.on::before{content:"✓"!important}
 .cal-pill i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25)}
-.cal-pill.proj{border-color:transparent}
-.cal-pill.proj.on{box-shadow:0 0 0 1.5px #fff,0 0 0 3.5px #1f2d2d}
-.cal-pill.proj.dim{opacity:.4}
+.cal-pill.proj{border:1.5px solid transparent;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.cal-pill.proj.on{border-color:#000;box-shadow:0 0 0 1.5px #fff,0 0 0 3px #000}
 .cal-legend span.lg-c{padding:.12rem .6rem;border-radius:999px;font-weight:700;font-size:11.5px}
 .cal-legend span.lg-c i{display:none}
 .cal-ad{position:relative;flex:0 1 auto}
@@ -370,7 +367,9 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .ev-ar{font-size:1.08em;line-height:1.2}
 .ev-pj{display:block;font-size:.84em;font-weight:600;opacity:.9;text-transform:uppercase;letter-spacing:.02em}
 .cal-pill.on{background:var(--cal-title);border-color:var(--cal-title);color:#fff}
-.cal-pill.on:not([data-cat=""])::before{content:"✓";font-weight:800;margin-right:-.1rem}
+.cal-pill.on:not([data-cat=""])::before{content:"✓"}
+.cal-pills .cal-pill{position:relative}
+.cal-pills .cal-pill.on::before{position:absolute;top:-8px;left:-7px;width:14px;height:14px;border-radius:50%;background:#000;color:#fff;font-size:9px;font-weight:800;line-height:14px;text-align:center;margin:0;text-shadow:none;z-index:2}
 .cal-dow,.cal-bg,.cal-fg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .cal-dow div{text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--cal-title);padding:.4rem 0;border:1px solid var(--cal-line);border-left:none;background:#f1f6fc}
 .cal-dow div:first-child{border-left:1px solid var(--cal-line)}
@@ -1073,7 +1072,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BZ</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 CB</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4296,13 +4295,13 @@ var SEASON_BY_MONTH = ['VERANO','VERANO','OTOÑO','OTOÑO','OTOÑO','INVIERNO','
 var DEFAULT_COLORS = {'EVENTO':['#c5e0f4','#2254a3'],'WORKSHOP':['#553682','#e2d0f0'],'CAPACITACION':['#cadbe0','#30596a'],'CHARLA':['#a42116','#f8d1cb'],
   'RETIRO':['#e3d0f0','#553682'],'AGENDA GENERAL':['#fbe5a9','#453924'],'ESPECIAL':['#e9e8e8','#1f1f1f'],
   /* colores definidos en la hoja de referencia (tomados de las manchas de la foto) — no modificar */
-  'CICLOS':['#353231','#ffffff'],'SEMILLERO':['#c69d13','#1b1b1b'],'MINI APRENDER JUGANDO':['#618929','#ffffff'],'APRENDER JUGANDO':['#18624a','#ffffff'],
-  'TRIBUS':['#30a6bf','#1b1b1b'],'ADULTOS TALLERES':['#2f6fe0','#ffffff'],'EVENTOS':['#6b2d91','#ffffff'],'EXPERIENCIA PORTAL':['#bf537e','#ffffff'],
-  'COFRE':['#c56822','#1b1b1b'],'QUINCHO':['#a72a3f','#ffffff'],'TIERRA':['#7b4a2e','#ffffff'],'LICENCIA':['#8a6fc4','#ffffff'],
+  'CICLOS':['#6f6a67','#ffffff'],'SEMILLERO':['#ecc94b','#1b1b1b'],'MINI APRENDER JUGANDO':['#8fb355','#ffffff'],'APRENDER JUGANDO':['#4f9a80','#ffffff'],
+  'TRIBUS':['#6cc3d6','#1b1b1b'],'ADULTOS TALLERES':['#6f9be8','#ffffff'],'EVENTOS':['#a06bc4','#ffffff'],'EXPERIENCIA PORTAL':['#d98aa8','#ffffff'],
+  'COFRE':['#e8a064','#1b1b1b'],'QUINCHO':['#e8808a','#ffffff'],'TIERRA':['#b08566','#ffffff'],'LICENCIA':['#b7a7e0','#ffffff'],
   /* secciones que se suman: color propio, distinto de toda la paleta de la hoja */
   'MKT & COMUNICACION':['#5f6c7b','#ffffff'],'PRODUCCION AGENDA':['#d6cdbb','#2c2a24'],
   /* áreas (tareas sin proyecto) */
-  'PRODUCCION':['#b8a27a','#1b1b1b'],'GASTRONOMIA':['#e8a0a0','#1b1b1b'],'AGENDA':['#d6cdbb','#2c2a24']};
+  'PRODUCCION':['#b8a27a','#1b1b1b'],'GASTRONOMIA':['#9fd8cb','#1b1b1b'],'AGENDA':['#d6cdbb','#2c2a24']};
 var FIXED = {'CICLOS':1,'SEMILLERO':1,'MINI APRENDER JUGANDO':1,'APRENDER JUGANDO':1,'TRIBUS':1,'ADULTOS TALLERES':1,'EVENTOS':1,'EXPERIENCIA PORTAL':1,'COFRE':1,'QUINCHO':1,'TIERRA':1,'LICENCIA':1,'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1,'PRODUCCION':1,'GASTRONOMIA':1,'AGENDA':1};   // la pestaña CATEGORIAS no pisa estos colores
 var LABELS = {'CAPACITACION':'CAPACITACIÓN','MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION AGENDA':'PRODUCCIÓN AGENDA','PRODUCCION':'PRODUCCIÓN','GASTRONOMIA':'GASTRONOMÍA'};
 var AREAS = ['MKT & COMUNICACION','PRODUCCION','GASTRONOMIA','AGENDA'];   // fila ÁREAS (desplegable)
@@ -4687,8 +4686,8 @@ function render(){
     '<button class="cal-pill cal-pill-view' + (todosOn ? ' on' : '') + '" data-cat="" aria-pressed="' + todosOn + '">Todos</button>' +
     '<button class="cal-pill cal-pill-view' + (vaciosOn ? ' on' : '') + '" data-cat="__none" aria-pressed="' + vaciosOn + '" title="Vacíos: calendario sin tareas de proyectos (solo es un filtro visual: no borra nada)">Vacíos</button>' +
     cats.map(function(c){      // el color del proyecto rellena todo el botón
-      var on = FILTERS.indexOf(c.k) >= 0, dim = FILTERS.length && !on;
-      return '<button class="cal-pill proj' + (on ? ' on' : '') + (dim ? ' dim' : '') + '" style="background:' + catColor(c.k) + ';color:' + catFg(c.k) + '" data-cat="' + esc(c.k) + '" aria-pressed="' + on + '">' + esc(c.label || c.k) + '</button>'; }).join('') +
+      var on = FILTERS.indexOf(c.k) >= 0, dim = false;      // los no elegidos NO se apagan
+      return '<button class="cal-pill proj' + (on ? ' on' : '') + (dim ? ' dim' : '') + '" style="background:' + catColor(c.k) + ';color:#fff" data-cat="' + esc(c.k) + '" aria-pressed="' + on + '">' + esc(c.label || c.k) + '</button>'; }).join('') +
     '<button type="button" class="cal-pill cal-pill-add" id="tk-new" title="Crear una fecha asociada a un proyecto">+ Fecha de proyecto</button>';
   var aTxt = AREA === '__all' ? 'Todas las áreas' : (AREA === '__none' ? 'Áreas vacías' : 'Seleccionar área');
   var aChips = AREA === 'sel' ? AREAS.filter(function(k){ return ASEL.indexOf(k) >= 0; }).map(function(k){ return '<button type="button" class="cal-ach" data-a-rm="' + esc(k) + '" title="Quitar esta área">' + esc(LABELS[k] || k) + '<b>✕</b></button>'; }).join('') : '';
@@ -4776,6 +4775,7 @@ function fillPop(e){
   });
   h += '</dl>';
   if(e.layer && e.canOk) h += '<div class="cal-pop-ok"><button type="button" class="cal-ok' + (e.done ? ' done' : '') + '" data-ok="' + esc(e.key) + '">' + (e.done ? '✓ Completado · deshacer' : 'Completar') + '</button>' + (e.done && e.por ? '<span class="cal-card-por">✓ Completó: ' + esc(e.por) + '</span>' : '') + '</div>';
+  if(!e.layer && !e.task && !e.astro && String(e.key || '').indexOf('ev:') === 0 && window.PAG_BRIDGE && window.PAG_BRIDGE.enabled()) h += '<div class="cal-pop-ok" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="cal-btn pri" data-ev-edit="1" data-row="' + esc(String(e.key).slice(3)) + '" data-name="' + esc(e.name) + '" data-s="' + e.s + '">Editar</button></div>';
   if(e.mkt && e.mi != null && typeof MKT_APPS_SCRIPT_URL !== 'undefined' && MKT_APPS_SCRIPT_URL) h += '<div class="cal-pop-ok" style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="cal-btn pri" data-mkt-edit="' + e.mi + '">Editar</button><button type="button" class="cal-btn del" data-mkt-del="' + e.mi + '">Eliminar</button></div>';
   document.getElementById('cal-pop-body').innerHTML = h;
   document.getElementById('cal-pop-body').scrollTop = 0;
@@ -6528,7 +6528,7 @@ function openForm(opts){
     (window.pbDd ? window.pbDd.html(cats, api, 'Proyecto (podés elegir más de uno)') : '') +
     '<label>Título<input type="text" id="pf-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(orig.evento) + '"></label>' +
     '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
-    '<label>Tarea<textarea id="pf-tarea" class="tk-big" maxlength="3000" placeholder="Escribí la tarea. Los links (https://…) se vuelven clickeables.">' + esc(orig.tarea) + '</textarea></label>' +
+    '<label>' + (opts.proyecto ? 'Información' : 'Tarea') + '<textarea id="pf-tarea" class="tk-big" maxlength="3000" placeholder="' + (opts.proyecto ? 'Información de la fecha. ' : 'Escribí la tarea. ') + 'Los links (https://…) se vuelven clickeables.">' + esc(orig.tarea) + '</textarea></label>' +
     '<div class="tk-links" id="pf-links"></div>' +
     '<label>Estado<select id="pf-est" class="tk-estsel tk-est-' + orig.estado.replace(/ /g, '-') + '">' + oEst + '</select></label>' +
     (r ? (creadaPor ? '<div class="tk-info">Creada por <b>' + esc(creadaPor) + '</b></div>' : '')
@@ -6536,7 +6536,7 @@ function openForm(opts){
     '<div class="tk-err" id="pf-err"></div>' +
     '<div class="tk-btns"><button type="button" class="cal-btn pri" id="pf-save">' + (r ? 'Guardar cambios' : 'Crear tarea') + '</button><button type="button" class="cal-btn" id="pf-cancel">Cancelar</button>' + (r ? '<button type="button" class="cal-btn del" id="pf-del">Eliminar</button>' : '') + '</div></div>';
   var d = popEl();
-  $('pf-pop-t').textContent = r ? 'Editar tarea · Producción Agenda' : 'Nueva tarea · Producción Agenda';
+  $('pf-pop-t').textContent = opts.proyecto ? 'Fecha de proyecto' : (r ? 'Editar tarea · Producción Agenda' : 'Nueva tarea · Producción Agenda');
   $('pf-body').innerHTML = html; $('pf-body').scrollTop = 0;
   document.documentElement.classList.add('cal-pop-lock'); d.style.display = 'flex'; OPEN = true;
   if(window.pbDd) window.pbDd.bind(SEL, cats);
@@ -6563,7 +6563,7 @@ function openForm(opts){
     if(f.cierre && f.cierre < f.inicio) return fail('La fecha de finalización no puede ser anterior a la de inicio.');
     if(f.cierre && (Date.parse(f.cierre) - Date.parse(f.inicio)) / 864e5 > 366) return fail('El rango es demasiado largo (máximo 1 año).');
     if(!f.evento) return fail('Escribí el título.');
-    if(!f.tarea) return fail('Escribí la tarea.');
+    if(!f.tarea && !(opts.proyecto && r && !orig.tarea)) return fail(opts.proyecto ? 'Escribí la información.' : 'Escribí la tarea.');
     if(!f.categoria) return fail('Elegí al menos un proyecto.');
     if(!r && !who) return fail('Escribí quién carga la tarea.');
     var params, data = f;
@@ -6593,6 +6593,14 @@ document.addEventListener('click', function(ev){
   var add = tg.closest('.pag-add');
   if(add){ ev.preventDefault(); ev.stopPropagation(); openForm({fecha:add.getAttribute('data-d')}); return; }
   if(tg.closest('#pf-new')){ openForm({fecha:todayIso()}); return; }
+  var ee = tg.closest('[data-ev-edit]');
+  if(ee){
+    var nm = ee.getAttribute('data-name') || '', sr = +ee.getAttribute('data-row'), ss = +ee.getAttribute('data-s'), rows = B().rows() || [], hit = -1, nn2 = norm(nm);
+    rows.forEach(function(rw, ix){ if(norm(rw.name) !== nn2) return; var a = Math.round(rw.s / 864e5), z = Math.round(rw.e / 864e5); if(ss < a || ss > z) return; if(hit < 0 || rw.row === sr) hit = ix; });
+    var x2 = document.querySelector('#cal-pop .cal-pop-x'); if(x2) x2.click();
+    if(hit < 0){ toast('No se encontró esta fecha en la planilla', true); return; }
+    openForm({i:hit, proyecto:true}); return;
+  }
   var ed = tg.closest('[data-pag-edit]');
   if(ed){
     var i = +ed.getAttribute('data-pag-edit'), x = document.querySelector('#pag-pop .cal-pop-x');
