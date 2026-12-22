@@ -343,6 +343,26 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-pill.cal-pill-view.on{background:var(--cal-title);color:#fff}
 .cal-pill.cal-pill-view.on::before{content:none!important}
 .cal-pill i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.cal-pill.proj{border-color:transparent}
+.cal-pill.proj.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1f2d2d}
+.cal-pill.proj.dim{opacity:.4}
+.cal-legend span.lg-c{padding:.12rem .6rem;border-radius:999px;font-weight:700;font-size:11.5px}
+.cal-legend span.lg-c i{display:none}
+.cal-ad{position:relative;flex:0 1 auto}
+.cal-ad-btn{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cal-title);border:1.5px solid var(--cal-line);border-radius:8px;background:#fff;padding:.42rem .6rem;min-width:210px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.6rem;text-align:left}
+.cal-ad-btn.on{background:var(--cal-title);border-color:var(--cal-title);color:#fff}
+.cal-ad-panel{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;width:max-content;max-width:86vw;background:#fff;border:1.5px solid var(--cal-line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}
+.cal-ad-it{font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;width:100%;border:none;border-bottom:1px solid #eef2f2;background:#fff;color:var(--cal-title);padding:.55rem .8rem;cursor:pointer;text-align:left}
+.cal-ad-it em{font-style:normal;margin-left:auto;visibility:hidden}
+.cal-ad-it.on{background:var(--cal-title);color:#fff}
+.cal-ad-it.on em{visibility:visible}
+.cal-ad-it.sep{border-top:2px solid #cfdcec}
+.cal-ad-it:last-child{border-bottom:none}
+.cal-card-ar,.ev-ar{font-weight:800;text-transform:uppercase;letter-spacing:.05em;display:block}
+.cal-card-ar{font-size:13.5px;color:#1f2d2d}
+.cal-card-pj{font-size:11px;font-weight:600;color:#4a5a6a;text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
+.ev-ar{font-size:1.08em;line-height:1.2}
+.ev-pj{display:block;font-size:.84em;font-weight:600;opacity:.9;text-transform:uppercase;letter-spacing:.02em}
 .cal-pill.on{background:var(--cal-title);border-color:var(--cal-title);color:#fff}
 .cal-pill.on:not([data-cat=""])::before{content:"✓";font-weight:800;margin-right:-.1rem}
 .cal-dow,.cal-bg,.cal-fg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -425,6 +445,7 @@ html.cal-pop-lock body{overflow:hidden}
   .cal-areas{margin:.4rem 0 .3rem;padding:.4rem .5rem;gap:.4rem;flex-wrap:nowrap}
   .cal-areas .cal-row-lab{display:none}
   .cal-area-sel{min-width:0;flex:1 1 auto;font-size:11.5px}
+  .cal-ad{flex:1 1 auto}.cal-ad-btn{min-width:0;width:100%;font-size:11.5px}
   .cal-area-new{flex:0 0 auto;white-space:nowrap}
   .cal-pill{white-space:nowrap;font-size:11px;padding:.2rem .6rem}
   .cal-wrap{padding:.7rem .7rem 1.2rem}
@@ -1046,7 +1067,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 21-12 BL</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 BN</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4279,7 +4300,7 @@ var DEFAULT_COLORS = {'EVENTO':['#c5e0f4','#2254a3'],'WORKSHOP':['#553682','#e2d
 var FIXED = {'CICLOS':1,'SEMILLERO':1,'MINI APRENDER JUGANDO':1,'APRENDER JUGANDO':1,'TRIBUS':1,'ADULTOS TALLERES':1,'EVENTOS':1,'EXPERIENCIA PORTAL':1,'COFRE':1,'QUINCHO':1,'TIERRA':1,'LICENCIA':1,'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1,'PRODUCCION':1,'GASTRONOMIA':1,'AGENDA':1};   // la pestaña CATEGORIAS no pisa estos colores
 var LABELS = {'CAPACITACION':'CAPACITACIÓN','MKT & COMUNICACION':'MKT & COMUNICACIÓN','PRODUCCION AGENDA':'PRODUCCIÓN AGENDA','PRODUCCION':'PRODUCCIÓN','GASTRONOMIA':'GASTRONOMÍA'};
 var AREAS = ['MKT & COMUNICACION','PRODUCCION','GASTRONOMIA','AGENDA'];   // fila ÁREAS (desplegable)
-var PMODE = 'all', AREA = '';   // PMODE: all = proyectos visibles · none = PROYECTOS VACÍOS (solo filtro visual). AREA: '' | área | '__all'
+var PMODE = 'all', AREA = '', ASEL = [], AOPEN = false;   // PMODE: all = proyectos visibles · none = PROYECTOS VACÍOS (solo filtro visual). AREA: '' | área | '__all'
 var PAG_CAT = 'PRODUCCION AGENDA';
 var LAYER_CATS = {'MKT & COMUNICACION':1,'PRODUCCION AGENDA':1};   // secciones que se suman al calendario solo si se eligen en el filtro
 // Categorías que SIEMPRE muestran su filtro (aunque no tengan eventos). Si agregás una categoría nueva al desplegable
@@ -4559,6 +4580,7 @@ function buildTaskLayer(){
   if(!B) return out;
   var today = todaySer();
   (B.list() || []).forEach(function(t){
+    if(t.estado === 'ELIMINADO') return;      // ELIMINADO: se oculta del calendario pero queda registrada (hoja + historial)
     var m = String(t.limite || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return;
     var s = ser(+m[1], +m[2] - 1, +m[3]), cs = String(t.categoria || '').split(/\s*[,;|]\s*/).map(function(x){ return fixCat(norm(x)); }).filter(Boolean), c = cs[0] || '', cancel = t.estado === 'CANCELADO';
     var m2 = String(t.cierre || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), last = m2 ? ser(+m2[1], +m2[2] - 1, +m2[3]) : s;
@@ -4566,7 +4588,7 @@ function buildTaskLayer(){
     var rt = B.respText(t), bits = [t.titulo, rt || 'Sin responsable'], ar = norm(t.area || '');
     if(ar && !cs.length) c = ar;      // tarea de un área sin proyecto: usa el color del área
     for(var d = s; d <= last; d++){      // una tarjeta por cada día del rango (día por día)
-      out.push({key:'task:' + t.id + ':' + d, task:true, taskId:t.id, fields:[], need:'', s:d, e:d, name:t.evento || t.titulo, cat:c, cats:cs, area:ar, catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (ar ? (LABELS[ar] || ar) + (cs.length ? ' · ' : '') : '') + cs.map(function(x){ return LABELS[x] || x; }).join(' · '),
+      out.push({key:'task:' + t.id + ':' + d, task:true, taskId:t.id, fields:[], need:'', s:d, e:d, name:t.evento || t.titulo, cat:c, cats:cs, area:ar, areaTxt:ar ? (LABELS[ar] || ar) : '', projTxt:cs.map(function(x){ return LABELS[x] || x; }).join(' · '), catLabel:LABELS[c] || c, topLabel:'☑ TAREA · ' + (ar ? (LABELS[ar] || ar) + (cs.length ? ' · ' : '') : '') + cs.map(function(x){ return LABELS[x] || x; }).join(' · '),
         accent:catColor(c), est:'', estCode:t.estado, estTxt:B.estadoLabel(t.estado), kind:(cancel ? 'canc' : ''), desc:t.titulo, lugar:'', resp:rt || 'Sin responsable', hora:'', done:false, por:'', canOk:false}); if(ar) out[out.length - 1].desc = '';
     }
   });
@@ -4583,6 +4605,7 @@ function nameHtml(e){      // eventos astronómicos: el ícono lleva un halo cla
 function cardHtml(e, multi){      // mismo diseño que Producción Agenda: categoría arriba, título, descripción y botón Completar
   var ok = '';
   if(e.canOk) ok = '<div><button type="button" class="cal-ok' + (e.done ? ' done' : '') + '" data-ok="' + esc(e.key) + '"' + (e.done ? ' title="Tocá para volver a dejarla pendiente"' : '') + '>' + (e.done ? '✓ Completado · deshacer' : 'Completar') + '</button></div>';
+  if(e.task && e.areaTxt) return '<div class="cal-card-ar">' + esc(e.areaTxt) + tagHtml(e) + '</div>' + (e.projTxt ? '<div class="cal-card-pj">' + esc(e.projTxt) + '</div>' : '') + '<div class="cal-card-t">' + esc(e.name) + '</div><div><span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '">' + esc(e.estTxt) + '</span></div>' + (multi || '') + ok;
   return '<div class="cal-card-top">' + esc(e.topLabel) + tagHtml(e) + '</div><div class="cal-card-t">' + esc(e.name) + '</div>' +
     (e.task && e.estCode ? '<div><span class="tk-pill tk-pill-' + e.estCode.replace(/ /g, '-') + '">' + esc(e.estTxt) + '</span></div>' : '') +
     (e.cardDesc ? '<small class="cal-card-d">' + esc(e.cardDesc) + '</small>' : '') + (multi || '') +
@@ -4609,6 +4632,7 @@ function metaLines(e, first){
 function needHtml(e){ return e.need && String(e.need).trim() ? '<span class="cal-need">' + esc(e.need) + '</span>' : ''; }
 function evBody(e, cl, cr, first){       // contenido de cada actividad (barra o ítem de lista)
   if(e.layer) return cardHtml(e);
+  if(e.task && e.areaTxt) return '<span class="ev-ar">' + esc(e.areaTxt) + '</span>' + (e.projTxt ? '<span class="ev-pj">' + esc(e.projTxt) + '</span>' : '') + '<b>' + (cl ? '◂ ' : '') + esc(e.name) + (cr ? ' ▸' : '') + '</b><span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '" data-tk-est="' + esc(e.taskId) + '" title="Tocá para cambiar el estado">' + esc(e.estTxt) + '</span>' + metaLines(e, first);
   if(e.task) return '<b>' + (cl ? '◂ ' : '') + esc(e.name) + (cr ? ' ▸' : '') + '</b><span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '" data-tk-est="' + esc(e.taskId) + '" title="Tocá para cambiar el estado">' + esc(e.estTxt) + '</span>' + metaLines(e, first);
   if(e.mkt){       // MKT: la NECESIDAD es el contenido; si está vacía se muestran responsable y horario reales de la fila
     var alt = [e.resp, e.hora].filter(function(x){ return String(x).trim(); }).join(' · ');
@@ -4623,7 +4647,7 @@ function tagHtml(e){
   return '';
 }
 function areaKeyOf(e){ return e.layer === 'mkt' ? 'MKT & COMUNICACION' : (e.layer === 'pag' ? 'AGENDA' : (e.area || '')); }
-function areaOn(k){ return !!AREA && (AREA === '__all' || AREA === k); }
+function areaOn(k){ return AREA === '__all' || (AREA === 'sel' && ASEL.indexOf(k) >= 0); }      // ÁREAS: varias a la vez (ASEL), todas, o ninguna
 function projOn(e){ var cs = e.cats || [e.cat]; if(PMODE === 'none') return false; if(e.area && !(e.cats && e.cats.length)) return false; return FILTERS.length ? cs.some(function(k){ return FILTERS.indexOf(k) >= 0; }) : true; }
 function visibleEvents(){ return EVENTS.filter(function(e){ if(AREA === '__none' && (e.layer || e.area)) return false;      // ÁREAS VACÍAS: solo oculta en pantalla, no toca ninguna tarea
     if(e.layer){ if(areaOn(areaKeyOf(e))) return true; return !!(e.projs && e.projs.length) && projOn({cats:e.projs}); } if(e.area && areaOn(e.area)) return true; return projOn(e); }); }   // proyectos (todos / vacíos / elegidos) + el área elegida
@@ -4642,15 +4666,18 @@ function render(){
   el('cal-pills').innerHTML = '<span class="cal-row-lab">Proyectos</span>' +
     '<button class="cal-pill cal-pill-view' + (todosOn ? ' on' : '') + '" data-cat="" aria-pressed="' + todosOn + '">Proyectos todos</button>' +
     '<button class="cal-pill cal-pill-view' + (vaciosOn ? ' on' : '') + '" data-cat="__none" aria-pressed="' + vaciosOn + '" title="Calendario sin tareas de proyectos (solo es un filtro visual: no borra nada)">Proyectos vacíos</button>' +
-    cats.map(function(c){
-      var sp = '', ic = '<i style="background:' + catColor(c.k) + '"></i>';      // CICLOS usa el mismo estilo que los demás botones
-      return '<button class="cal-pill' + sp + (FILTERS.indexOf(c.k) >= 0 ? ' on' : '') + '" data-cat="' + esc(c.k) + '" aria-pressed="' + (FILTERS.indexOf(c.k) >= 0) + '">' + ic + esc(c.label || c.k) + '</button>'; }).join('') +
+    cats.map(function(c){      // el color del proyecto rellena todo el botón
+      var on = FILTERS.indexOf(c.k) >= 0, dim = FILTERS.length && !on;
+      return '<button class="cal-pill proj' + (on ? ' on' : '') + (dim ? ' dim' : '') + '" style="background:' + catColor(c.k) + ';color:' + catFg(c.k) + '" data-cat="' + esc(c.k) + '" aria-pressed="' + on + '">' + esc(c.label || c.k) + '</button>'; }).join('') +
     '<button type="button" class="cal-pill cal-pill-add" id="tk-new" title="Crear una fecha asociada a un proyecto">+ Fecha de proyecto</button>';
-  el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span><select class="cal-area-sel' + (AREA ? ' on' : '') + '" id="cal-area-sel" aria-label="Seleccionar área"><option value="">Seleccionar área</option>' +
-    AREAS.map(function(k){ return '<option value="' + esc(k) + '"' + (AREA === k ? ' selected' : '') + '>' + esc(LABELS[k] || k) + '</option>'; }).join('') +
-    '<option value="__all"' + (AREA === '__all' ? ' selected' : '') + '>Ver todas las áreas</option><option value="__none"' + (AREA === '__none' ? ' selected' : '') + '>Áreas vacías</option></select>' +
-    (AREA && AREA !== '__all' && AREA !== '__none' ? '<button type="button" class="cal-btn cal-area-new" id="cal-area-new">+ Nueva tarea</button>' : '');
-  el('cal-legend').innerHTML = cats.concat(AREAS.map(function(k){ return {k:k, label:LABELS[k] || k}; }).filter(function(c){ return c.k !== 'AGENDA'; }).concat([{k:'PRODUCCION AGENDA', label:'PRODUCCIÓN AGENDA'}])).map(function(c){ return '<span><i style="background:' + catColor(c.k) + '"></i>' + esc(c.label || c.k) + '</span>'; }).join('') +
+  var aTxt = AREA === '__all' ? 'Todas las áreas' : (AREA === '__none' ? 'Áreas vacías' : (AREA === 'sel' && ASEL.length ? AREAS.filter(function(k){ return ASEL.indexOf(k) >= 0; }).map(function(k){ return LABELS[k] || k; }).join(' · ') : 'Seleccionar área'));
+  var aIt = function(v, t, on, cls){ return '<button type="button" class="cal-ad-it' + (cls || '') + (on ? ' on' : '') + '" data-a="' + esc(v) + '" role="menuitemcheckbox" aria-checked="' + !!on + '">' + esc(t) + '<em>✓</em></button>'; };
+  el('cal-areas').innerHTML = '<span class="cal-row-lab">Áreas</span><div class="cal-ad"><button type="button" class="cal-ad-btn' + (AREA ? ' on' : '') + '" id="cal-ad-btn" aria-label="Seleccionar área" aria-haspopup="true" aria-expanded="' + AOPEN + '"><span>' + esc(aTxt) + '</span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<div class="cal-ad-panel" id="cal-ad-panel" role="menu"' + (AOPEN ? '' : ' style="display:none"') + '>' +
+    AREAS.map(function(k){ return aIt(k, LABELS[k] || k, AREA === 'sel' && ASEL.indexOf(k) >= 0); }).join('') +
+    aIt('__all', 'Ver todas las áreas', AREA === '__all', ' sep') + aIt('__none', 'Áreas vacías', AREA === '__none') + '</div></div>' +
+    (AREA === 'sel' && ASEL.length === 1 ? '<button type="button" class="cal-btn cal-area-new" id="cal-area-new">+ Nueva tarea</button>' : '');
+  el('cal-legend').innerHTML = cats.concat(AREAS.map(function(k){ return {k:k, label:LABELS[k] || k}; }).filter(function(c){ return c.k !== 'AGENDA'; }).concat([{k:'PRODUCCION AGENDA', label:'PRODUCCIÓN AGENDA'}])).map(function(c){ return '<span class="lg-c" style="background:' + catColor(c.k) + ';color:' + catFg(c.k) + '"><i></i>' + esc(c.label || c.k) + '</span>'; }).join('') +
     '<span><i style="background:#fff;border-style:dashed"></i>A confirmar</span><span><i style="background:repeating-linear-gradient(135deg,#ddd 0 3px,#fff 3px 6px)"></i>Cancelado</span>';
   // semanas del mes
   var first = ser(y, m, 1), last = ser(y, m + 1, 0);
@@ -4694,7 +4721,7 @@ function render(){
     lh += '<div class="cal-li-day' + (dd === today ? ' today' : '') + '">' + names[dowMon(dd)] + ' ' + od.d + (dd === today ? ' <em>HOY</em>' : '') + '</div>';
     todays.forEach(function(e){
       var multi = e.e > e.s ? '<small>Día ' + (dd - e.s + 1) + ' de ' + (e.e - e.s + 1) + '</small>' : '';
-      lh += '<div class="cal-li ' + (e.layer ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + (e.layer ? cardStyle(e) : 'background:' + catColor(e.cat) + ';color:' + catFg(e.cat)) + '">' + (e.layer ? cardHtml(e, multi) : e.mkt ? evBody(e, false, false, false) + multi : '<b>' + nameHtml(e) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
+      lh += '<div class="cal-li ' + (e.layer ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + (e.layer ? cardStyle(e) : 'background:' + catColor(e.cat) + ';color:' + catFg(e.cat)) + '">' + (e.layer ? cardHtml(e, multi) : (e.mkt || (e.task && e.areaTxt)) ? evBody(e, false, false, false) + multi : '<b>' + nameHtml(e) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
     });
   }
   el('cal-list').innerHTML = lh;
@@ -4804,7 +4831,7 @@ window.__calTest = {parseEvents:parseEvents, parseMktEvents:parseMktEvents, rang
 
 document.addEventListener('click', function(ev){
   var nb = ev.target.closest && ev.target.closest('#cal-area-new');
-  if(nb){ ev.preventDefault(); if(AREA === '__none') return; if(AREA === 'MKT & COMUNICACION'){ var mf = document.getElementById('mf-new'); if(mf){ mf.click(); return; } } if(window.TASK_BRIDGE && AREA && AREA !== '__all') window.TASK_BRIDGE.createArea(AREA, ''); return; }   // MKT usa su propio formulario
+  if(nb){ ev.preventDefault(); if(AREA === '__none') return; if(ASEL.length !== 1 || AREA !== 'sel') return; if(ASEL[0] === 'MKT & COMUNICACION'){ var mf = document.getElementById('mf-new'); if(mf){ mf.click(); return; } } if(window.TASK_BRIDGE) window.TASK_BRIDGE.createArea(ASEL[0], ''); return; }   // MKT usa su propio formulario
   var b = ev.target.closest && ev.target.closest('#cal-pills .cal-pill'); if(!b || b.id === 'tk-new') return;      // + FECHA DE PROYECTO la maneja el bloque de Tareas
   var k = b.getAttribute('data-cat') || '';
   if(!k){ FILTERS = []; PMODE = 'all'; }                                   // PROYECTOS TODOS
@@ -4812,10 +4839,19 @@ document.addEventListener('click', function(ev){
   else{ PMODE = 'all'; var i = FILTERS.indexOf(k); if(i >= 0) FILTERS.splice(i, 1); else FILTERS.push(k); }   // cada clic suma o quita un proyecto
   render();
 });
-document.addEventListener('change', function(ev){
-  var sel = ev.target.closest && ev.target.closest('#cal-area-sel'); if(!sel) return;
-  AREA = sel.value || ''; render();
+document.addEventListener('click', function(ev){      // desplegable de ÁREAS (selección múltiple)
+  var t = ev.target, btn = t.closest && t.closest('#cal-ad-btn');
+  if(btn){ AOPEN = !AOPEN; render(); return; }
+  var it = t.closest && t.closest('#cal-ad-panel .cal-ad-it');
+  if(it){
+    var v = it.getAttribute('data-a');
+    if(v === '__all' || v === '__none'){ AREA = AREA === v ? '' : v; ASEL = []; }
+    else{ if(AREA !== 'sel'){ AREA = 'sel'; ASEL = []; } var i = ASEL.indexOf(v); if(i >= 0) ASEL.splice(i, 1); else ASEL.push(v); if(!ASEL.length) AREA = ''; }
+    render(); return;
+  }
+  if(AOPEN && !(t.closest && t.closest('#cal-ad-panel'))){ AOPEN = false; render(); }
 });
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && AOPEN){ AOPEN = false; render(); } });
 
 var baseShow = window.showSection;
 window.showSection = function(which){
@@ -4883,6 +4919,11 @@ setInterval(calFetch, 5 * 60 * 1000);
   .tk-pill-CONFIRMADO,.tk-f select.tk-est-CONFIRMADO,.tk-mi-CONFIRMADO{background-color:#2d7a4a;border-color:#2d7a4a;color:#fff}
   .tk-pill-A-CONFIRMAR,.tk-f select.tk-est-A-CONFIRMAR,.tk-mi-A-CONFIRMAR{background-color:#bfe3f5;border-color:#7fc1e3;color:#124a68}
   .tk-pill-CANCELADO,.tk-f select.tk-est-CANCELADO,.tk-mi-CANCELADO{background-color:#c0392b;border-color:#c0392b;color:#fff}
+  .tk-pill-ELIMINADO,.tk-f select.tk-est-ELIMINADO,.tk-mi-ELIMINADO{background-color:#6b7280;border-color:#6b7280;color:#fff}
+  .tk-f select.tk-est-ELIMINADO{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 4.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+  .tk-f select:disabled{opacity:.85;cursor:not-allowed}
+  .tk-chip-p{display:inline-block;border-radius:999px;padding:.12rem .65rem;font-size:12px;font-weight:700;margin:0 .25rem .25rem 0}
+  .tk-note{font-size:11.5px;color:#5a6a6a;font-weight:400;margin-top:.25rem;display:block;text-transform:none;letter-spacing:0}
   /* flechita de desplegable: avisa que el estado se puede cambiar */
   .tk-f select.tk-estsel{font-weight:700;-webkit-appearance:none;appearance:none;padding-right:2.2rem;background-repeat:no-repeat;background-position:right .75rem center;background-size:14px 14px}
   .tk-f select.tk-est-CONFIRMADO,.tk-f select.tk-est-CANCELADO{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 4.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
@@ -4907,9 +4948,11 @@ setInterval(calFetch, 5 * 60 * 1000);
   .tk-dd-panel{border:1.5px solid #cfdcec;border-radius:8px;margin-top:.3rem;max-height:230px;overflow:auto;background:#fff;font-weight:400;letter-spacing:0;text-transform:none}
   .tk-dd-it{font:inherit;font-size:13.5px;display:flex;align-items:center;gap:.55rem;width:100%;border:none;border-bottom:1px solid #eef2f2;background:#fff;color:#1f2d2d;padding:.5rem .7rem;cursor:pointer;text-align:left}
   .tk-dd-it:last-child{border-bottom:none}
-  .tk-dd-it:hover{background:#f3f8e8}
+  .tk-dd-it:hover{filter:brightness(.94)}
+  .tk-dd-it.on{box-shadow:inset 5px 0 0 rgba(0,0,0,.55)}
+  .tk-dd-it em{color:inherit!important}
   .tk-dd-it i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:0 0 auto}
-  .tk-dd-it em{margin-left:auto;font-style:normal;font-weight:800;color:#2d7a4a;visibility:hidden}
+  .tk-dd-it em{margin-left:auto;font-style:normal;font-weight:800;visibility:hidden}
   .tk-dd-it.on{font-weight:700}
   .tk-dd-it.on em{visibility:visible}
   .tk-f textarea.tk-big{min-height:130px}
@@ -4926,10 +4969,14 @@ setInterval(calFetch, 5 * 60 * 1000);
    TASKS_URL = dirección (…/exec) del Apps Script "Núcleo Tareas" publicado como Web App.
    Mientras esté vacía, el calendario funciona igual que siempre y las tareas avisan que falta conectarlas. */
 var TASKS_URL = 'https://script.google.com/macros/s/AKfycbzyUrOSh1nYCL3tqw8X7SibyDhoWQrMjDiODluhOZwVwscLsRUZZT3Gdm9aL2uo_lDT/exec';
-var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCELADO','Cancelado']];
+var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCELADO','Cancelado'],['ELIMINADO','Eliminado']];
 var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgente']];
 
-var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0;
+var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0, ADMINS = [];      // ADMINS: Administradores de Agenda (los define el Apps Script)
+function nn(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+function isAdmin(w){ var q = nn(w); return !!q && ADMINS.some(function(a){ return nn(a) === q; }); }
+function needsAdmin(area){ return nn(area) !== 'AGENDA'; }      // las tareas del área AGENDA están exentas
+var MSG_ADMIN = 'Solo el Administrador de Agenda puede confirmar fechas. Escribí su nombre en "Modificada por".';
 var CUR_WHO = '';      // el nombre NO se recuerda: cada formulario arranca vacío (solo se usa en esta sesión para el historial de cambios rápidos)
 try{ localStorage.removeItem('nucleo_who'); }catch(x){}      // borra el nombre que versiones anteriores guardaban en el navegador
 function getWho(){ return CUR_WHO; }
@@ -4952,7 +4999,7 @@ function callApi(params){
   return fetch(TASKS_URL + (TASKS_URL.indexOf('?') >= 0 ? '&' : '?') + q + '&t=' + Date.now()).then(function(r){ return r.json(); }).then(function(j){
     if(!j || typeof j.tareasV !== 'number') throw new Error('El Apps Script publicado no es el de Tareas');
     if(j.ok !== true) throw new Error(j.error || 'respuesta inválida');
-    TV = j.tareasV;
+    TV = j.tareasV; if(j.adminsAgenda) ADMINS = j.adminsAgenda;
     return j;
   });
 }
@@ -5070,7 +5117,7 @@ function addTyped(key, P){
 /* ---------- desplegable de proyectos con selección múltiple (lo usan el formulario de áreas y el de fechas de proyecto) ---------- */
 function ddHtml(cats, C, label){
   return '<div class="tk-lab">' + label + '<div class="tk-dd"><button type="button" class="tk-dd-btn" id="tk-dd-btn" aria-expanded="false"><span id="tk-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-    '<div class="tk-dd-panel" id="tk-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '"><i style="background:' + C.color(c.k) + '"></i>' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>';
+    '<div class="tk-dd-panel" id="tk-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '" style="background:' + C.color(c.k) + ';color:' + C.fg(c.k) + '">' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>';
 }
 function bindDd(SEL, cats, onChange){
   var el = function(id){ return document.getElementById(id); };
@@ -5103,7 +5150,7 @@ function openForm(opts){
       '<label>Información<input type="text" id="tk-titulo" maxlength="140" placeholder="Ej: Es en el PEZ con escenario 360 y posible show de danza previo." value="' + esc(v.titulo) + '"></label>' +
       ddHtml(cats, C, 'Proyecto (podés elegir más de uno)') +
       '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
-      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '">' + oEst + '</select></label>' +
+      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + (t ? '' : ' disabled title="Las fechas nuevas entran siempre A CONFIRMAR"') + '>' + oEst + '</select>' + (t ? '' : '<span class="tk-note">Las fechas nuevas entran siempre A CONFIRMAR. Solo el Administrador de Agenda puede confirmarlas.</span>') + '</label>' +
       '<label>' + (t ? 'Modificada por' : 'Creada por') + '<input type="text" id="tk-who" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc(w0) + '"></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
@@ -5111,7 +5158,7 @@ function openForm(opts){
         '<button type="button" class="cal-btn" id="tk-close">Cancelar</button>' +
         (t ? '<button type="button" class="cal-btn del" id="tk-del">Eliminar</button>' : '') + '</div></div>';
     function paint(){ var k = SEL[0] || ''; var h = document.getElementById('tk-pop-head'); h.style.background = k ? C.color(k) : '#eaf1fb'; h.style.color = k ? C.fg(k) : '#1f2d2d'; }
-    showPop(t ? 'Proyecto' : 'Nuevo proyecto', '#eaf1fb', '#1f2d2d', html);
+    showPop(t ? 'Fecha de proyecto' : 'Nueva fecha de proyecto', '#eaf1fb', '#1f2d2d', html);
     paint();
     var el = function(id){ return document.getElementById(id); };
     bindDd(SEL, cats, paint);
@@ -5134,6 +5181,9 @@ function openForm(opts){
       if(!f.categoria) return fail('Elegí al menos un proyecto.');
       var who = cleanName(el('tk-who').value);
       if(!who) return fail(t ? 'Escribí quién hace el cambio.' : 'Escribí quién carga el proyecto.');
+      if(TV && TV < 6) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
+      if(!t) f.estado = 'A CONFIRMAR';
+      else if(f.estado === 'CONFIRMADO' && t.estado !== 'CONFIRMADO' && ADMINS.length && !isAdmin(who)) return fail(MSG_ADMIN);
       setWho(who);
       if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast('Proyecto creado'); return; }
       var patch = {id:t.id}, n = 0;
@@ -5184,7 +5234,7 @@ function openAreaView(id){
     '<span class="tk-pill tk-pill-' + String(t.estado).replace(/ /g, '-') + '">' + esc(lab(ESTADOS, t.estado)) + '</span>' +
     '<dl class="cal-pop-fields">' +
     f('Área', AREA_LABEL[ak] || t.area) +
-    f('Proyectos', cs.map(function(x){ return (C.cats().filter(function(c){ return c.k === x; })[0] || {label:x}).label; }).join(', ')) +
+    f('Proyecto', cs.map(function(x){ var l = (C.cats().filter(function(c){ return c.k === x; })[0] || {label:x}).label; return '<span class="tk-chip-p" style="background:' + C.color(x) + ';color:' + C.fg(x) + '">' + esc(l) + '</span>'; }).join(' '), true) +
     f('Responsable', rt) +
     f('Tarea', t.descripcion ? '<div class="tk-txt">' + linkify(t.descripcion) + '</div>' : '', true) +
     f('Creada por', (t.creadaPor || 'sin registrar') + (t.creada ? ' · ' + fmtStamp(t.creada) : '')) +
@@ -5206,12 +5256,12 @@ function openAreaForm(opts){
     var info = t ? 'Creada por <b>' + esc(t.creadaPor || 'sin registrar') + '</b> el ' + esc(fmtStamp(t.creada)) + (t.actualizada && t.actualizada !== t.creada ? '<br>Última modificación: ' + esc((t.actualizadaPor ? t.actualizadaPor + ' · ' : '') + fmtStamp(t.actualizada)) : '') : '';
     var html = '<div class="tk-f">' +
       '<label>Fecha<input type="date" id="tk-limite" value="' + esc(v.limite) + '"></label>' +
-      ddHtml(cats, C, 'Seleccionar proyecto (podés elegir más de uno)') +
+      ddHtml(cats, C, 'Proyecto (podés elegir más de uno)') +
       '<label>Título<input type="text" id="tk-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(v.evento || v.titulo) + '"></label>' +
       '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
       '<label>Tarea<textarea id="tk-desc" class="tk-big" maxlength="3900" placeholder="Escribí la tarea. Los links (https://…) se vuelven clickeables.">' + esc(v.descripcion) + '</textarea></label>' +
       '<div class="tk-links" id="tk-links"></div>' +
-      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '">' + oEst + '</select></label>' +
+      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + (t || !needsAdmin(area) ? '' : ' disabled title="Las fechas nuevas entran siempre A CONFIRMAR"') + '>' + oEst + '</select>' + (t || !needsAdmin(area) ? '' : '<span class="tk-note">Las fechas nuevas entran siempre A CONFIRMAR. Solo el Administrador de Agenda puede confirmarlas.</span>') + '</label>' +
       '<label>' + (t ? 'Modificada por' : 'Creada por') + '<input type="text" id="tk-who" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc(w0) + '"></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
@@ -5235,7 +5285,9 @@ function openAreaForm(opts){
       if(!f.limite) return fail('Elegí la fecha.');
       if(!titulo) return fail('Escribí el título.');
       if(!who) return fail(t ? 'Elegí quién hace el cambio.' : 'Elegí quién carga la tarea.');
-      if(TV && TV < 5) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
+      if(TV && TV < 6) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
+      if(!t && needsAdmin(area)) f.estado = 'A CONFIRMAR';
+      else if(needsAdmin(area) && f.estado === 'CONFIRMADO' && (!t || t.estado !== 'CONFIRMADO') && ADMINS.length && !isAdmin(who)) return fail(MSG_ADMIN);
       setWho(who);
       if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast('Tarea creada'); return; }
       var patch = {id:t.id}, n = 0;
@@ -5254,6 +5306,17 @@ function openAreaForm(opts){
     try{ if(!t) el('tk-evento').focus({preventScroll:true}); }catch(x){}
   });
 }
+/* confirmar fechas: pide el nombre del Administrador de Agenda (el Apps Script lo vuelve a comprobar) */
+function askAdmin(go){
+  showPop('Confirmar fecha', '#eaf1fb', '#1f2d2d', '<p style="margin:0 0 .6rem">Solo el Administrador de Agenda puede confirmar fechas.</p><div class="tk-f"><label>Modificada por<input type="text" id="tk-adm" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre"></label><div class="tk-err" id="tk-adm-err"></div></div><div class="tk-btns" style="margin-top:1rem"><button type="button" class="cal-btn pri" id="tk-adm-ok">Confirmar</button><button type="button" class="cal-btn" id="tk-close">Cancelar</button></div>');
+  var i = document.getElementById('tk-adm'); try{ i.focus({preventScroll:true}); }catch(x){}
+  document.getElementById('tk-adm-ok').onclick = function(){
+    var w = cleanName(i.value);
+    if(!w) { document.getElementById('tk-adm-err').textContent = 'Escribí tu nombre.'; return; }
+    if(ADMINS.length && !isAdmin(w)){ document.getElementById('tk-adm-err').textContent = MSG_ADMIN.replace(' Escribí su nombre en "Modificada por".', ''); return; }
+    setWho(w); closePop(); go();
+  };
+}
 /* menú rápido para cambiar el estado desde la etiqueta de la barra */
 function closeMenu(){ var m = document.getElementById('tk-menu'); if(m) m.remove(); }
 function openMenu(pill){
@@ -5268,7 +5331,10 @@ function openMenu(pill){
   m.onclick = function(ev){
     var b = ev.target.closest && ev.target.closest('button[data-v]'); if(!b) return;
     ev.stopPropagation(); var v = b.getAttribute('data-v'); closeMenu();
-    if(v !== t.estado){ saveTask({id:t.id, estado:v}, false).then(function(){ toast('Estado: ' + lab(ESTADOS, v)); }).catch(function(){}); }
+    if(v === t.estado) return;
+    var go = function(){ saveTask({id:t.id, estado:v}, false).then(function(){ toast('Estado: ' + lab(ESTADOS, v)); }).catch(function(){}); };
+    if(v === 'CONFIRMADO' && needsAdmin(t.area) && !isAdmin(getWho())){ askAdmin(go); return; }      // confirmar una fecha: pide el nombre del Administrador de Agenda
+    go();
   };
 }
 document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape') closeMenu(); }, true);
@@ -5932,8 +5998,8 @@ function openForm(opts){
     '<label>Fecha<input type="date" id="mf-fecha" value="' + esc(orig.fecha) + '"></label>' +
     '<div id="mf-dia-auto" class="tk-info" style="margin-top:-.3rem"></div>' +
     '<label id="mf-dia-box" style="display:none">Día de la semana (tarea semanal, se repite todas las semanas)<select id="mf-dia">' + oDia + '</select></label>' +
-    '<div class="tk-lab">Seleccionar proyecto (podés elegir más de uno)<div class="tk-dd"><button type="button" class="tk-dd-btn" id="mf-dd-btn" aria-expanded="false"><span id="mf-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-      '<div class="tk-dd-panel" id="mf-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '"><i style="background:' + C.color(c.k) + '"></i>' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>' +
+    '<div class="tk-lab">Proyecto (podés elegir más de uno)<div class="tk-dd"><button type="button" class="tk-dd-btn" id="mf-dd-btn" aria-expanded="false"><span id="mf-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<div class="tk-dd-panel" id="mf-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '" style="background:' + C.color(c.k) + ';color:' + C.fg(c.k) + '">' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>' +
     '<label>Título<input type="text" id="mf-nec" maxlength="300" placeholder="Ej: TLM - JAM" value="' + esc(orig.necesidad) + '"></label>' +
     '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
     '<div class="tk-row"><label>Horario<input type="text" id="mf-hor" maxlength="60" placeholder="Ej: 10 a 12" value="' + esc(orig.horario) + '"></label>' +
@@ -6090,6 +6156,7 @@ function parse(text){
     if(y < 100) y += 2000;
     var d1 = +dm[1], d2 = dm[2] ? +dm[2] : d1, s = Date.UTC(y, m, d1), e = Date.UTC(y, m, d2);
     if(e < s) e = s;
+    if(/^ELIMINAD/.test(norm(g(cE)))) return;      // ELIMINADO: no se muestra, la fila queda en la planilla
     var task = g(cT); if(/^[-–—]+$/.test(task)) task = '';
     var fields = []; heads.forEach(function(hh, i){ if(hh) fields.push([hh, r[i] == null ? '' : String(r[i])]); });
     out.push({row:rw.row, cK:cK, s:s, e:e, name:g(cN), task:task, cat:norm(g(cC)), est:g(cE), done:/^(SI|S|TRUE|VERDADERO|X|1|OK|✓|✔|HECHO|LISTO|COMPLETADO)$/.test(norm(g(cK))), fields:fields});
@@ -6122,7 +6189,11 @@ function fmtFull(r){
   var f = function(s){ var p = parts(s); return DOW[dowMon(s)] + ' ' + p.d + ' de ' + MONTHS[p.m].toLowerCase() + ' de ' + p.y; };
   return r.s === r.e ? f(r.s) : f(r.s) + ' al ' + f(r.e);
 }
-function color(r){ return COLORS[r.cat] || '#5b7fa8'; }
+function color(r){      // el color del proyecto es el mismo en todas las secciones (calendario, tareas, Producción Agenda)
+  var C = window.CAL_API, k = String(r.cat || '').split(/\s*[,;|]\s*/)[0];
+  if(C){ try{ k = C.fix(C.norm(k)); if(C.cats().some(function(c){ return c.k === k; })) return C.color(k); }catch(e){} }
+  return COLORS[r.cat] || '#5b7fa8';
+}
 function visible(){
   var cv = $('pag-sel-cat').value, q = norm($('pag-inp-q').value);
   return ROWS.filter(function(r){ return (!cv || r.cat === cv) && (!q || norm(r.name + ' ' + r.task).indexOf(q) >= 0); });
@@ -6344,7 +6415,7 @@ setInterval(syncEstados, 30 * 1000);
 <script>
 (function(){
 'use strict';
-var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCELADO','Cancelado']];
+var ESTADOS = [['A CONFIRMAR','A confirmar'],['CONFIRMADO','Confirmado'],['CANCELADO','Cancelado'],['ELIMINADO','Eliminado']];
 var OPEN = false, BUSY = false;
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -6352,7 +6423,7 @@ function norm(v){ return String(v == null ? '' : v).normalize('NFD').replace(/[�
 function iso(ms){ return new Date(ms).toISOString().slice(0, 10); }
 function todayIso(){ var n = new Date(), p = function(v){ return (v < 10 ? '0' : '') + v; }; return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); }
 function B(){ return window.PAG_BRIDGE; }
-function estadoDe(t){ t = norm(t); return /^CONFIRMAD/.test(t) ? 'CONFIRMADO' : /^CANCEL/.test(t) ? 'CANCELADO' : 'A CONFIRMAR'; }
+function estadoDe(t){ t = norm(t); return /^CONFIRMAD/.test(t) ? 'CONFIRMADO' : /^CANCEL/.test(t) ? 'CANCELADO' : /^ELIMINAD/.test(t) ? 'ELIMINADO' : 'A CONFIRMAR'; }
 function field(r, name){ var v = ''; (r.fields || []).forEach(function(f){ if(norm(f[0]) === name) v = String(f[1] == null ? '' : f[1]).trim(); }); return v; }
 
 var _tt = null;
@@ -6410,7 +6481,7 @@ function openForm(opts){
   var html = '<div class="tk-f">' +
     '<label>Fecha<input type="date" id="pf-ini" value="' + esc(orig.inicio) + '"></label>' +
     (orig.cierre ? '<div class="tk-info" style="margin-top:-.3rem">Esta tarea dura hasta el ' + esc(orig.cierre.split('-').reverse().join('/')) + '. Si cambiás la fecha, se mueve todo el período.</div>' : '') +
-    (window.pbDd ? window.pbDd.html(cats, api, 'Seleccionar proyecto (podés elegir más de uno)') : '') +
+    (window.pbDd ? window.pbDd.html(cats, api, 'Proyecto (podés elegir más de uno)') : '') +
     '<label>Título<input type="text" id="pf-evento" maxlength="140" placeholder="Ej: JAM" value="' + esc(orig.evento) + '"></label>' +
     '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
     '<label>Tarea<textarea id="pf-tarea" class="tk-big" maxlength="3000" placeholder="Escribí la tarea. Los links (https://…) se vuelven clickeables.">' + esc(orig.tarea) + '</textarea></label>' +
