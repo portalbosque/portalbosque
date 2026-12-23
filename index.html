@@ -381,6 +381,15 @@ tbody.infraestructura tr:hover td{background:#e0edf5!important;transition:backgr
 .cal-bg div.today{background:#fff8d6;box-shadow:inset 0 0 0 2px #e0a800}
 .cal-fg{position:relative;grid-auto-rows:auto;row-gap:3px;padding-bottom:6px;pointer-events:none}
 .cal-fg .cal-ev{pointer-events:auto;cursor:pointer;align-self:start}
+.cal-col{display:flex;flex-direction:column;gap:3px;align-self:start;min-width:0;pointer-events:none}
+.cal-col .cal-ev{margin-top:0;margin-bottom:0;align-self:stretch}
+.cal-ar{position:relative;padding-left:17px!important;border:1px solid rgba(0,0,0,.14)}
+.cal-str{position:absolute;left:0;top:0;bottom:0;display:flex;border-radius:5px 0 0 5px;overflow:hidden}
+.cal-str span{display:block;height:100%}
+.cal-ar .ev-ar{color:#1f2a36}.cal-ar .ev-pj{color:#4a5a6a;opacity:1}.cal-ar b{color:#1f2a36;text-shadow:none}.cal-ar small{color:#4a5a6a;opacity:1}
+.cal-ev.cal-ar .cal-mkb,.cal-li.cal-ar .cal-mkb{background:transparent;border-color:#1f2a36;color:#1f2a36}
+.cal-ev.cal-ar .cal-mkb:hover,.cal-li.cal-ar .cal-mkb:hover{background:rgba(0,0,0,.08);color:#1f2a36;border-color:#1f2a36}
+.cal-ev.cal-ar .cal-mkb.done,.cal-li.cal-ar .cal-mkb.done{background:#0f766e;border-color:#0f766e;color:#fff}
 .cal-ev:hover,.cal-li:hover{filter:brightness(.96);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .cal-ev:focus-visible,.cal-li:focus-visible{outline:2px solid #2254a3;outline-offset:1px}
 .cal-li{cursor:pointer}
@@ -1075,7 +1084,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 CF</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 23-12 CG</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -4298,7 +4307,7 @@ var SEASON_BY_MONTH = ['VERANO','VERANO','OTOÑO','OTOÑO','OTOÑO','INVIERNO','
 var DEFAULT_COLORS = {'EVENTO':['#c5e0f4','#2254a3'],'WORKSHOP':['#553682','#e2d0f0'],'CAPACITACION':['#cadbe0','#30596a'],'CHARLA':['#a42116','#f8d1cb'],
   'RETIRO':['#e3d0f0','#553682'],'AGENDA GENERAL':['#fbe5a9','#453924'],'ESPECIAL':['#e9e8e8','#1f1f1f'],
   /* colores definidos en la hoja de referencia (tomados de las manchas de la foto) — no modificar */
-  'CICLOS':['#6f6a67','#ffffff'],'SEMILLERO':['#ecc94b','#ffffff'],'MINI APRENDER JUGANDO':['#8fb355','#ffffff'],'APRENDER JUGANDO':['#4f9a80','#ffffff'],
+  'CICLOS':['#3f3a38','#ffffff'],'SEMILLERO':['#ecc94b','#ffffff'],'MINI APRENDER JUGANDO':['#8fb355','#ffffff'],'APRENDER JUGANDO':['#4f9a80','#ffffff'],
   'TRIBUS':['#6cc3d6','#ffffff'],'ADULTOS TALLERES':['#6f9be8','#ffffff'],'EVENTOS':['#a06bc4','#ffffff'],'EXPERIENCIA PORTAL':['#d98aa8','#ffffff'],
   'COFRE':['#e8a064','#ffffff'],'QUINCHO':['#d64a45','#ffffff'],'TIERRA':['#b08566','#ffffff'],'LICENCIA':['#b7a7e0','#ffffff'],
   /* secciones que se suman: color propio, distinto de toda la paleta de la hoja */
@@ -4529,7 +4538,7 @@ function buildMktLayer(){
   (data || []).forEach(function(r, i){
     if(!r || r.fechaSer == null) return;
     var row = map[i], need = String(r.necesidad || ''), fields = (r.fields || []).filter(function(f){ return String(f[0]).trim().toUpperCase() !== 'NOTIFICADO'; });
-    out.push({key:'mkt:' + row, mkt:true, layer:'mkt', row:row, fields:fields, need:need, s:r.fechaSer, e:r.fechaSer, name:need.trim() || String(r.resp || '').trim() || 'Tarea', mi:i, projTxt:projsOfFields(r.fields).map(function(x){ return LABELS[x] || x; }).join(' · '),
+    out.push({key:'mkt:' + row, mkt:true, layer:'mkt', row:row, fields:fields, need:need, s:r.fechaSer, e:r.fechaSer, name:need.trim() || String(r.resp || '').trim() || 'Tarea', mi:i, projKeys:projsOfFields(r.fields), projTxt:projsOfFields(r.fields).map(function(x){ return LABELS[x] || x; }).join(' · '),
       cat:MKT_CAT, cats:[MKT_CAT], catLabel:'MKT & COMUNICACIÓN', topLabel:'MKT & COMUNICACIÓN', est:'', kind:'ok', desc:'', lugar:r.espacio || '', resp:r.resp || '', hora:r.horario || '',
       projs:projsOfFields(r.fields), done:!!r.completado, por:r.completadoPor || '', canOk:true, cardDesc:[r.resp, r.horario, r.espacio].filter(function(x){ return String(x || '').trim(); }).join(' · ')});
   });
@@ -4629,6 +4638,18 @@ function cardHtml(e, multi){      // mismo diseño que Producción Agenda: categ
     (e.cardDesc ? '<small class="cal-card-d">' + esc(e.cardDesc) + '</small>' : '') + (multi || '') +
     (e.done && e.por ? '<div class="cal-card-por">✓ Completó: ' + esc(e.por) + '</div>' : '') + ok;
 }
+function isAreaCard(e){ return !!((e.task && e.areaTxt) || e.mkt); }      // tarea de un área (Núcleo o MKT)
+function isCiclos(e){ return e.cat === 'CICLOS' || (e.cats || []).indexOf('CICLOS') >= 0; }
+function evTier(e){ return (isAreaCard(e) || (e.layer && !e.mkt)) ? 2 : 1; }      // 1 = proyectos (Ciclos primero) · 2 = tareas de áreas
+function evRank(e){ return evTier(e) * 10 + (isCiclos(e) ? 0 : 1); }
+function areaKey(e){ return e.task ? e.area : e.cat; }
+function areaCardStyle(e){ var c = catColor(areaKey(e)); return 'background:' + lighten(c, .82) + ';color:#1f2a36;'; }
+function evStyleFor(e){ return e.layer && !e.mkt ? cardStyle(e) : isAreaCard(e) ? areaCardStyle(e) : evBgStyle(e); }
+function stripesHtml(e){      // líneas verticales a la izquierda: un color por proyecto, pegadas, más finas cuanto más proyectos
+  var ks = (e.task ? e.cats : e.projKeys) || []; if(!ks.length) ks = [areaKey(e)];
+  var w = [6, 5, 4, 3, 2.5][Math.min(ks.length, 5) - 1];
+  return '<span class="cal-str" aria-hidden="true">' + ks.map(function(k){ return '<span style="width:' + w + 'px;background:' + catColor(k) + '"></span>'; }).join('') + '</span>';
+}
 function cardStyle(e){ return 'background:#f6f9fc;color:#1f2a36;border-left:4px solid ' + (e.accent || catColor(e.cat)) + (e.task ? ' !important' : '') + ';'; }   // las tareas muestran el color de su categoría en el borde
 function monthNow(){ var t = fromSer(todaySer()); return {y:t.y, m:t.m}; }
 function categoriesInUse(){
@@ -4650,6 +4671,11 @@ function metaLines(e, first){
 function needHtml(e){ return e.need && String(e.need).trim() ? '<span class="cal-need">' + esc(e.need) + '</span>' : ''; }
 function evBody(e, cl, cr, first){       // contenido de cada actividad (barra o ítem de lista)
   if(e.layer && !e.mkt) return cardHtml(e);
+  if(isAreaCard(e)) return stripesHtml(e) + evBodyArea(e, cl, cr, first);
+  return evBodyBase(e, cl, cr, first);
+}
+function evBodyArea(e, cl, cr, first){ return evBodyBase(e, cl, cr, first); }
+function evBodyBase(e, cl, cr, first){
   if(e.task && e.areaTxt) return '<span class="ev-ar">' + esc(e.areaTxt) + '</span>' + (e.projTxt ? '<span class="ev-pj">' + esc(e.projTxt) + '</span>' : '') + '<b>' + (cl ? '◂ ' : '') + esc(e.name) + (cr ? ' ▸' : '') + '</b>' + (/^(A CONFIRMAR|CANCELADO|COMPLETADO)$/.test(String(e.estCode)) ? '<span class="tk-pill tk-pill-' + String(e.estCode).replace(/ /g, '-') + '" data-tk-est="' + esc(e.taskId) + '" title="Tocá para cambiar el estado">' + esc(e.estTxt) + '</span>' : '') + metaLines(e, first);
   if(e.task && !e.areaTxt){      // fecha de proyecto: solo el TÍTULO (el detalle completo está al abrirla). Solo se ve el estado mientras está A CONFIRMAR (o CANCELADO)
     var showSt = /^(A CONFIRMAR|CANCELADO|COMPLETADO)$/.test(String(e.estCode));
@@ -4711,7 +4737,7 @@ function render(){
   el('cal-count').textContent = inMonth.length + (inMonth.length === 1 ? ' evento' : ' eventos') + ' este mes';
   el('cal-empty').style.display = LOADED && !inMonth.length ? 'block' : 'none';
   el('cal-empty').textContent = (FILTERS.length || PMODE === 'none' || AREA) ? 'No hay eventos con los filtros elegidos este mes.' : 'No hay eventos este mes.';
-  var sorted = evs.slice().sort(function(a, b){ return a.s - b.s || (b.e - b.s) - (a.e - a.s) || a.name.localeCompare(b.name); });
+  var sorted = evs.slice().sort(function(a, b){ return evRank(a) - evRank(b) || a.s - b.s || (b.e - b.s) - (a.e - a.s) || a.name.localeCompare(b.name); });
   var html = '';
   for(var ws = start; ws <= end; ws += 7){
     var we = ws + 6, bg = '', nums = '', i;
@@ -4720,19 +4746,17 @@ function render(){
       bg += '<div class="' + (out ? 'out ' : '') + (d === today ? 'today' : '') + '"></div>';
       nums += '<div class="cal-num' + (out ? ' out' : '') + (d === today ? ' today' : '') + '" style="grid-column:' + (i + 1) + '"><span>' + o.d + (o.d === 1 && out ? ' ' + MONTHS[o.m].slice(0,3).toLowerCase() : '') + '</span>' + (window.TASK_BRIDGE ? '<button type="button" class="cal-add" data-d="' + d + '" title="Nueva tarea el ' + fmtShort(d) + '" aria-label="Nueva tarea el ' + fmtShort(d) + '">+</button>' : '') + '</div>';
     }
-    var lanes = [], segs = '';
-    sorted.forEach(function(e){
-      if(e.e < ws || e.s > we) return;
-      var cs = Math.max(e.s, ws), ce = Math.min(e.e, we), lane = 0;
-      while(lanes[lane] != null && lanes[lane] >= cs) lane++;
-      lanes[lane] = ce;
-      // cada día de una actividad de varios días es una caja individual (no una tira continua)
-      for(var dd2 = cs; dd2 <= ce; dd2++){
-        segs += '<div class="cal-ev cal-day ' + (e.layer && !e.mkt ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc ' : e.kind === 'conf' ? 'conf' : '') + (e.lite ? ' lite' : '') +
-          '" style="grid-column:' + (dd2 - ws + 1) + ' / span 1;grid-row:' + (lane + 2) + ';' + (e.layer && !e.mkt ? cardStyle(e) : evBgStyle(e)) + '" data-i="' + e.i + '" role="button" tabindex="0" title="' + esc(e.name + ' · ' + fmt(e.s) + (e.e > e.s ? ' – ' + fmt(e.e) : '') + ' · clic para ver el detalle') + '">' +
+    var segs = '';
+    for(i = 0; i < 7; i++){      // cada día es una columna: las tarjetas se apilan sin huecos (proyectos primero, Ciclos arriba; después las tareas de áreas)
+      var dayD = ws + i, col = '';
+      sorted.forEach(function(e){
+        if(e.s > dayD || e.e < dayD) return;
+        col += '<div class="cal-ev cal-day ' + (e.layer && !e.mkt ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (isAreaCard(e) ? 'cal-ar ' : '') + (e.kind === 'canc' ? 'canc ' : e.kind === 'conf' ? 'conf' : '') + (e.lite ? ' lite' : '') +
+          '" style="' + evStyleFor(e) + '" data-i="' + e.i + '" role="button" tabindex="0" title="' + esc(e.name + ' · ' + fmt(e.s) + (e.e > e.s ? ' – ' + fmt(e.e) : '') + ' · clic para ver el detalle') + '">' +
           evBody(e, false, false, false) + '</div>';
-      }
-    });
+      });
+      if(col) segs += '<div class="cal-col" style="grid-column:' + (i + 1) + ';grid-row:2">' + col + '</div>';
+    }
     html += '<div class="cal-week"><div class="cal-bg">' + bg + '</div><div class="cal-fg">' + nums + segs + '</div></div>';
   }
   el('cal-grid').innerHTML = html;
@@ -4745,7 +4769,7 @@ function render(){
     lh += '<div class="cal-li-day' + (dd === today ? ' today' : '') + '">' + names[dowMon(dd)] + ' ' + od.d + (dd === today ? ' <em>HOY</em>' : '') + '</div>';
     todays.forEach(function(e){
       var multi = e.e > e.s ? '<small>Día ' + (dd - e.s + 1) + ' de ' + (e.e - e.s + 1) + '</small>' : '';
-      lh += '<div class="cal-li ' + (e.layer && !e.mkt ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + (e.lite ? ' lite' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + (e.layer && !e.mkt ? cardStyle(e) : evBgStyle(e)) + '">' + (e.layer && !e.mkt ? cardHtml(e, multi) : (e.mkt || e.task) ? evBody(e, false, false, false) + multi : '<b>' + nameHtml(e) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
+      lh += '<div class="cal-li ' + (e.layer && !e.mkt ? 'cal-card' + (e.done ? ' done ' : ' ') : '') + (isAreaCard(e) ? 'cal-ar ' : '') + (e.kind === 'canc' ? 'canc' : e.kind === 'conf' ? 'conf' : '') + (e.lite ? ' lite' : '') + '" data-i="' + e.i + '" role="button" tabindex="0" style="' + evStyleFor(e) + '">' + (e.layer && !e.mkt ? cardHtml(e, multi) : (e.mkt || e.task) ? evBody(e, false, false, false) + multi : '<b>' + nameHtml(e) + tagHtml(e) + '</b>' + multi + metaLines({e:e.s, s:e.s, hora:e.hora, lugar:e.lugar, resp:e.resp, desc:e.desc}, false) + needHtml(e)) + '</div>';
     });
   }
   el('cal-list').innerHTML = lh;
@@ -5146,6 +5170,11 @@ function addTyped(key, P){
 }
 
 /* ---------- desplegable de proyectos con selección múltiple (lo usan el formulario de áreas y el de fechas de proyecto) ---------- */
+function noCic(list, sel){      // CICLOS es solo un filtro: no se ofrece al crear/editar (si la fecha ya lo tiene, se conserva)
+  var keep = /(^|[^A-Z])CICLOS([^A-Z]|$)/.test(String(sel || '').toUpperCase());
+  return keep ? list : list.filter(function(c){ return c.k !== 'CICLOS'; });
+}
+window.noCic = noCic;
 function ddHtml(cats, C, label){
   return '<div class="tk-lab">' + label + '<div class="tk-dd"><button type="button" class="tk-dd-btn" id="tk-dd-btn" aria-expanded="false"><span id="tk-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<div class="tk-dd-panel" id="tk-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '" style="background:' + C.color(c.k) + ';color:' + C.fg(c.k) + '">' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>';
@@ -5167,7 +5196,7 @@ function openForm(opts){
   ensureWho(function(){
     var t = opts.id ? find(opts.id) : null;
     if(opts.id && !t){ toast('La tarea ya no existe', true); return; }
-    var C = api(), cats = C.cats();
+    var C = api(), cats = noCic(C.cats(), t && t.categoria);
     var v = t || {evento:'', titulo:'', limite:opts.fecha || '', cierre:'', responsable:[], categoria:'', estado:'A CONFIRMAR'}, w0 = '';
     var SEL = String(v.categoria || '').split(/\s*[,;|]\s*/).map(function(x){ return C.fix(C.norm(x)); }).filter(Boolean);
     var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
@@ -5280,7 +5309,7 @@ function openAreaForm(opts){
   ensureWho(function(){
     var t = opts.id ? find(opts.id) : null;
     if(opts.id && !t){ toast('La tarea ya no existe', true); return; }
-    var C = api(), cats = C.cats(), area = C.norm(t ? t.area : opts.area);
+    var C = api(), cats = noCic(C.cats(), t && t.categoria), area = C.norm(t ? t.area : opts.area);
     var v = t || {evento:'', titulo:'', descripcion:'', limite:opts.fecha || '', cierre:'', responsable:[], categoria:'', estado:'A CONFIRMAR'};
     var SEL = String(v.categoria || '').split(/\s*[,;|]\s*/).map(function(x){ return C.fix(C.norm(x)); }).filter(Boolean);
     var oEst = ESTADOS.map(function(p){ return '<option value="' + p[0] + '"' + (p[0] === v.estado ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('');
@@ -6030,7 +6059,7 @@ function openForm(opts){
   var orig = r ? {fecha:(r.fechaSer != null ? serIso(r.fechaSer) : ''), dia:diaSel, resp:r.resp || '', horario:r.horario || '', espacio:(r.espacioRaw != null ? r.espacioRaw : r.espacio) || '',
                   necesidad:(r.necesidadRaw != null ? r.necesidadRaw : r.necesidad) || '', info:r.info || '', notas:r.notas || '', proyecto:projOf(r).join(', ')}
                : {fecha:opts.fecha || todayIso(), dia:'', resp:'', horario:'', espacio:'', necesidad:'', info:'', notas:'', proyecto:''};
-  var C = window.CAL_API, cats = C ? C.cats() : [], SEL = orig.proyecto ? orig.proyecto.split(', ') : [];
+  var C = window.CAL_API, cats = C ? window.noCic(C.cats(), orig.proyecto) : [], SEL = orig.proyecto ? orig.proyecto.split(', ') : [];
   var canales = canalesList(orig.espacio);
   var oEsp = '<option value="">Elegí el canal…</option>' + canales.map(function(c){ return '<option value="' + esc(c) + '"' + (nrm(c) === nrm(orig.espacio) && orig.espacio ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '<option value="__otro">Otro…</option>';
   var oDia = '<option value="">Elegí el día…</option>' + DIAS.map(function(d){ return '<option value="' + d + '"' + (d === orig.dia ? ' selected' : '') + '>' + d + '</option>'; }).join('');
@@ -6520,7 +6549,7 @@ function openForm(opts){
   var orig = r ? {inicio:iso(r.s), cierre:r.e !== r.s ? iso(r.e) : '', evento:field(r, 'NOMBRE DEL EVENTO'), tarea:field(r, 'TAREA'), estado:estadoDe(r.est), resp:field(r, 'RESPONSABLE')} : {inicio:opts.fecha || todayIso(), cierre:'', evento:'', tarea:'', estado:'A CONFIRMAR', resp:''};
   var PP = {resp:String(orig.resp || '').split(/\s*,\s*/).filter(Boolean)}, creadaPor = r ? field(r, 'CREADA POR') : '';
   if(orig.tarea && /^[-–—]+$/.test(orig.tarea)) orig.tarea = '';
-  var cats = api.cats().slice(), known = {}; cats.forEach(function(c){ known[c.k] = 1; });
+  var cats = window.noCic(api.cats().slice(), r ? field(r, 'CATEGORIA') : ''), known = {}; cats.forEach(function(c){ known[c.k] = 1; });
   var SEL = [];
   (r ? field(r, 'CATEGORIA') : '').split(/\s*[,;|]\s*/).forEach(function(x){
     if(!x) return; var k = api.fix(api.norm(x));
