@@ -1075,7 +1075,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 CE</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 22-12 CF</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -5006,7 +5006,7 @@ var PRIOS = [['BAJA','Baja'],['MEDIA','Media'],['ALTA','Alta'],['URGENTE','Urgen
 
 var TASKS = [], COMS = [], LAST = null, ERR = '', SAVING = 0, TV = 0;
 function nn(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
-function needsAdmin(area){ return !nn(area); }      // las fechas de proyecto (sin área) solo se confirman con el mail de aprobación; las tareas de un área las confirma cualquiera
+function needsAdmin(area){ return true; }      // las fechas de proyecto (sin área) solo se confirman con el mail de aprobación; las tareas de un área las confirma cualquiera
 var CUR_WHO = '';      // el nombre NO se recuerda: cada formulario arranca vacío (solo se usa en esta sesión para el historial de cambios rápidos)
 try{ localStorage.removeItem('nucleo_who'); }catch(x){}      // borra el nombre que versiones anteriores guardaban en el navegador
 function getWho(){ return CUR_WHO; }
@@ -5295,7 +5295,8 @@ function openAreaForm(opts){
       '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
       '<label>Tarea<textarea id="tk-desc" class="tk-big" maxlength="3900" placeholder="Escribí la tarea. Los links (https://…) se vuelven clickeables.">' + esc(v.descripcion) + '</textarea></label>' +
       '<div class="tk-links" id="tk-links"></div>' +
-      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + (t || !needsAdmin(area) ? '' : ' disabled title="Las fechas nuevas entran siempre A CONFIRMAR"') + '>' + oEst + '</select>' + '' + '</label>' +
+      '<label>Estado<select id="tk-est" class="tk-estsel tk-est-' + String(v.estado).replace(/ /g, '-') + '"' + '>' + oEst + '</select>' + '' + '</label>' +
+      (t ? '<label id="tk-clave-box" style="display:none">Palabra clave<input type="password" id="tk-clave" maxlength="40" autocomplete="off" placeholder="Palabra clave para confirmar"></label>' : '<div class="tk-info" id="tk-est-info" style="display:none">Al crearla como CONFIRMADO queda <b>A CONFIRMAR</b>: Cami o Tute la aprueban con la palabra clave o desde el mail que les llega.</div>') +
       '<label>' + (t ? 'Modificada por' : 'Creada por') + '<input type="text" id="tk-who" maxlength="40" autocomplete="off" placeholder="Escribí tu nombre" value="' + esc(w0) + '"></label>' +
       (info ? '<div class="tk-info">' + info + '</div>' : '') +
       '<div class="tk-err" id="tk-err"></div>' +
@@ -5309,7 +5310,7 @@ function openAreaForm(opts){
     function paintLinks(){ el('tk-links').innerHTML = linksHtml(el('tk-desc').value); }
     el('tk-desc').oninput = paintLinks; paintLinks();
     el('tk-limite').onchange = function(){ var c = el('tk-cierre'); if(c.value && c.value < this.value) c.value = this.value; };
-    el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); };
+    el('tk-est').onchange = function(){ this.className = 'tk-estsel tk-est-' + this.value.replace(/ /g, '-'); var cb = el('tk-clave-box'); if(cb) cb.style.display = (t && this.value === 'CONFIRMADO' && t.estado !== 'CONFIRMADO') ? '' : 'none'; var ci = el('tk-est-info'); if(ci) ci.style.display = this.value === 'CONFIRMADO' ? '' : 'none'; };
     paintPpl('resp', P, 'Escribí un nombre y apretá Enter (podés poner varios)');
     function fail(m){ el('tk-err').textContent = m; }
     function whoVal(){ return cleanName(el('tk-who').value); }
@@ -5323,13 +5324,15 @@ function openAreaForm(opts){
       if(!titulo) return fail('Escribí el título.');
       if(!who) return fail(t ? 'Elegí quién hace el cambio.' : 'Elegí quién carga la tarea.');
       if(TV && TV < 10) return fail('Falta actualizar el Apps Script de Tareas (Deploy → Manage deployments → ✏ → New version).');
-      if(!t && needsAdmin(area)) f.estado = 'A CONFIRMAR';
+      var pendiente = !t && f.estado === 'CONFIRMADO';
+      if(pendiente) f.estado = 'A CONFIRMAR';      // una tarea de área no nace CONFIRMADA: la aprueban Cami o Tute (palabra clave o mail)
+      if(t && f.estado === 'CONFIRMADO' && t.estado !== 'CONFIRMADO' && !el('tk-clave').value.trim()) return fail('Escribí la palabra clave para confirmar la tarea.');
       setWho(who);
-      if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast('Tarea creada'); return; }
+      if(!t){ saveTask(f, true).catch(function(){}); closePop(); toast(pendiente ? 'Tarea creada: queda A CONFIRMAR hasta que Cami o Tute la aprueben' : 'Tarea creada'); return; }
       var patch = {id:t.id}, n = 0;
       Object.keys(f).forEach(function(k){ var a = f[k], b = t[k]; if(k === 'responsable'){ a = toArr(a).join('|'); b = toArr(b).join('|'); } if(String(a || '') !== String(b || '')){ patch[k] = f[k]; n++; } });
       if(!n){ closePop(); return; }
-      saveTask(patch, false).catch(function(){}); closePop(); toast('Cambios guardados');
+      saveTask(patch, false, patch.estado === 'CONFIRMADO' ? {clave:el('tk-clave').value.trim()} : null).catch(function(){}); closePop(); toast('Cambios guardados');
     };
     if(t){
       el('tk-del').onclick = function(){
