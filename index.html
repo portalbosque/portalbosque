@@ -1084,7 +1084,7 @@ tbody.mkt tr:hover td{background:#f6dde5!important;transition:background .12s}
 </div>
 <!-- PAGENDA:END -->
 <footer class="footer">
-  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 23-12 CG</span>
+  <span>Portal Bosque · <a href="https://www.portalbosque.com" target="_blank">portalbosque.com</a> · versión 28-12 CH</span>
 
   <span id="last-update">—</span>
 </footer>
@@ -5001,7 +5001,11 @@ setInterval(calFetch, 5 * 60 * 1000);
   .tk-dd-btn svg{flex:0 0 auto;transition:transform .15s}
   .tk-dd-btn[aria-expanded=true] svg{transform:rotate(180deg)}
   .tk-dd-btn .ph{color:#7a8a8a}
-  .tk-dd-panel{border:1.5px solid #cfdcec;border-radius:8px;margin-top:.3rem;max-height:230px;overflow:auto;background:#fff;font-weight:400;letter-spacing:0;text-transform:none}
+  .tk-dd-done{display:block;width:100%;border:0;border-top:2px solid #1f2a36;background:#1f2a36;color:#fff;font:inherit;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.7rem;cursor:pointer;border-radius:0 0 6px 6px;position:sticky;bottom:0}
+  .tk-dd-done:hover{background:#34475c}
+  .tk-dd-btn[aria-expanded="true"] svg{display:none}
+  .tk-dd-btn[aria-expanded="true"]::after{content:"Listo ✓";margin-left:auto;background:#1f2a36;color:#fff;border-radius:999px;padding:.12rem .7rem;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;flex:none}
+  .tk-dd-panel{border:1.5px solid #cfdcec;border-radius:8px;margin-top:.3rem;max-height:none;overflow:visible;background:#fff;font-weight:400;letter-spacing:0;text-transform:none}
   .tk-dd-it{font:inherit;font-size:13.5px;display:flex;align-items:center;gap:.55rem;width:100%;border:none;border-bottom:1px solid #eef2f2;background:#fff;color:#1f2d2d;padding:.5rem .7rem;cursor:pointer;text-align:left}
   .tk-dd-it:last-child{border-bottom:none}
   .tk-dd-it:hover{filter:brightness(.94)}
@@ -5177,7 +5181,7 @@ function noCic(list, sel){      // CICLOS es solo un filtro: no se ofrece al cre
 window.noCic = noCic;
 function ddHtml(cats, C, label){
   return '<div class="tk-lab">' + label + '<div class="tk-dd"><button type="button" class="tk-dd-btn" id="tk-dd-btn" aria-expanded="false"><span id="tk-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-    '<div class="tk-dd-panel" id="tk-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '" style="background:' + C.color(c.k) + ';color:' + C.fg(c.k) + '">' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>';
+    '<div class="tk-dd-panel" id="tk-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '" style="background:' + C.color(c.k) + ';color:' + C.fg(c.k) + '">' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '<button type="button" class="tk-dd-done">✓ Listo, cerrar</button></div></div></div>';
 }
 function bindDd(SEL, cats, onChange){
   var el = function(id){ return document.getElementById(id); };
@@ -5188,7 +5192,7 @@ function bindDd(SEL, cats, onChange){
     if(onChange) onChange();
   }
   el('tk-dd-btn').onclick = function(){ var p = el('tk-dd-panel'), open = p.style.display === 'none'; p.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); };
-  el('tk-dd-panel').onclick = function(ev){ var b = ev.target.closest && ev.target.closest('.tk-dd-it'); if(!b) return; var k = b.getAttribute('data-k'), i = SEL.indexOf(k); if(i >= 0) SEL.splice(i, 1); else SEL.push(k); paintDd(); };
+  el('tk-dd-panel').onclick = function(ev){ if(ev.target.closest && ev.target.closest('.tk-dd-done')){ el('tk-dd-panel').style.display = 'none'; el('tk-dd-btn').setAttribute('aria-expanded', 'false'); return; } var b = ev.target.closest && ev.target.closest('.tk-dd-it'); if(!b) return; var k = b.getAttribute('data-k'), i = SEL.indexOf(k); if(i >= 0) SEL.splice(i, 1); else SEL.push(k); paintDd(); };
   paintDd();
 }
 /* ---------- formulario de tarea (crear / editar) ---------- */
@@ -6069,7 +6073,7 @@ function openForm(opts){
     '<div id="mf-dia-auto" class="tk-info" style="margin-top:-.3rem"></div>' +
     '<label id="mf-dia-box" style="display:none">Día de la semana (tarea semanal, se repite todas las semanas)<select id="mf-dia">' + oDia + '</select></label>' +
     '<div class="tk-lab">Proyecto (podés elegir más de uno)<div class="tk-dd"><button type="button" class="tk-dd-btn" id="mf-dd-btn" aria-expanded="false"><span id="mf-dd-txt"></span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-      '<div class="tk-dd-panel" id="mf-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '" style="background:' + C.color(c.k) + ';color:' + C.fg(c.k) + '">' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '</div></div></div>' +
+      '<div class="tk-dd-panel" id="mf-dd-panel" style="display:none">' + cats.map(function(c){ return '<button type="button" class="tk-dd-it" data-k="' + esc(c.k) + '" style="background:' + C.color(c.k) + ';color:' + C.fg(c.k) + '">' + esc(c.label) + '<em>✓</em></button>'; }).join('') + '<button type="button" class="tk-dd-done">✓ Listo, cerrar</button></div></div></div>' +
     '<label>Título<input type="text" id="mf-nec" maxlength="300" placeholder="Ej: TLM - JAM" value="' + esc(orig.necesidad) + '"></label>' +
     '<div class="tk-lab">Responsable<div class="tk-ppl" id="tk-p-resp"></div></div>' +
     '<div class="tk-row"><label>Horario<input type="text" id="mf-hor" maxlength="60" placeholder="Ej: 10 a 12" value="' + esc(orig.horario) + '"></label>' +
@@ -6102,7 +6106,7 @@ function openForm(opts){
     $('mf-dd-txt').innerHTML = names.length ? esc(names.join(', ')) : '<span class="ph">Seleccionar proyecto</span>';
   }
   $('mf-dd-btn').onclick = function(){ var p = $('mf-dd-panel'), open = p.style.display === 'none'; p.style.display = open ? 'block' : 'none'; this.setAttribute('aria-expanded', open ? 'true' : 'false'); };
-  $('mf-dd-panel').onclick = function(ev){ var b = ev.target.closest && ev.target.closest('.tk-dd-it'); if(!b) return; var k = b.getAttribute('data-k'), i = SEL.indexOf(k); if(i >= 0) SEL.splice(i, 1); else SEL.push(k); paintDd(); };
+  $('mf-dd-panel').onclick = function(ev){ if(ev.target.closest && ev.target.closest('.tk-dd-done')){ $('mf-dd-panel').style.display = 'none'; $('mf-dd-btn').setAttribute('aria-expanded', 'false'); return; } var b = ev.target.closest && ev.target.closest('.tk-dd-it'); if(!b) return; var k = b.getAttribute('data-k'), i = SEL.indexOf(k); if(i >= 0) SEL.splice(i, 1); else SEL.push(k); paintDd(); };
   paintDd();
   function paintLinks(){ $('mf-links').innerHTML = window.pbLinks ? window.pbLinks($('mf-info').value) : ''; }
   $('mf-info').oninput = paintLinks; paintLinks();
